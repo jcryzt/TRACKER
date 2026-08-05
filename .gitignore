@@ -1,11 +1,21 @@
 # ── Configuração sensível (NUNCA commitar) ────────────────────────────────────
 config.py
+ms_config.json
+sp_config.json
 
-# ── Dados locais ──────────────────────────────────────────────────────────────
+# ── Dados locais (seeds e snapshots por analista) ─────────────────────────────
 tracker_data.json
+tracker_*_data.json
+tracker_config.json
 .sp_token_cache.bin
+
+# ── Seeds locais ──────────────────────────────────────────────────────────────
 seeds/
 !seeds/.gitkeep
+
+# ── Backups gerados automaticamente ──────────────────────────────────────────
+*.bak_*
+*.bak
 
 # ── Python ────────────────────────────────────────────────────────────────────
 __pycache__/
@@ -20,6 +30,14 @@ venv/
 env/
 ENV/
 
+# ── Build / distribuição (PyInstaller) ────────────────────────────────────────
+build/
+dist/
+*.spec
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+
 # ── IDEs ──────────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
@@ -30,6 +48,3 @@ ENV/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# ── Logs ─────────────────────────────────────────────────────────────────────
-*.log

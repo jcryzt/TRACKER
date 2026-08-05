@@ -33,6 +33,25 @@ nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 16px;d
 .tab.on{background:var(--bg3);color:var(--cyan)}
 .tab.on::after{content:"";position:absolute;bottom:0;left:10px;right:10px;height:2px;background:var(--cyan);border-radius:2px}
 .nav-r{display:flex;gap:8px;align-items:center;flex-shrink:0}
+/* ── Dropdown Views (pequeno) ──────────────────────────────────────────── */
+.nav-dd-wrap{position:relative;flex-shrink:0}
+.nav-dd-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;border:1px solid var(--border2);background:var(--bg3);color:var(--text);white-space:nowrap}
+.nav-dd-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.nav-dd-btn.has-active{border-color:var(--cyan);color:var(--cyan)}
+.nav-dd-btn .dd-arrow{font-size:10px;color:var(--muted);transition:transform .15s}
+.nav-dd-wrap.open .dd-arrow{transform:rotate(180deg)}
+.nav-dd-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;min-width:190px;box-shadow:0 8px 24px rgba(0,0,0,.55);z-index:500;display:none;padding:5px 0}
+.nav-dd-wrap.open .nav-dd-menu{display:block}
+.nav-dd-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);border-radius:0;white-space:nowrap}
+.nav-dd-item:hover{background:var(--bg3);color:var(--text)}
+.nav-dd-item.on{color:var(--cyan)}
+.nav-dd-item.on::before{content:"";display:inline-block;width:3px;height:14px;background:var(--cyan);border-radius:2px;margin-right:-2px;flex-shrink:0}
+.nav-dd-sep{height:1px;background:var(--border);margin:4px 0}
+/* Dropdowns sempre ativos */
+.nav-tabs,.nav-sep{display:none!important}
+.nav-views-dd{display:flex!important}
+.nav-r-btns{display:none!important}
+.nav-tools-dd{display:flex!important}
 .btn-s{background:transparent;color:var(--muted);border:1px solid var(--border2);border-radius:7px;padding:4px 10px;font-size:11px;cursor:pointer}
 .btn-s:hover{color:var(--text);border-color:var(--muted)}
 .btn-n{background:linear-gradient(135deg,var(--cyan-d),var(--blue));color:#fff;border:none;border-radius:7px;padding:5px 13px;font-size:12px;font-weight:700;cursor:pointer}
@@ -323,6 +342,8 @@ svg#fc-svg{display:block;min-width:1400px;min-height:700px;background:var(--bg2)
 .role-admin{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(34,211,238,.15);color:var(--cyan);font-weight:800;text-transform:uppercase}
 .role-lider{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(167,139,250,.15);color:#a78bfa;font-weight:800;text-transform:uppercase}
 .role-membro{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(100,116,139,.15);color:var(--muted);font-weight:800;text-transform:uppercase}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 4px #22c55e;flex-shrink:0}
+.offline-dot{width:8px;height:8px;border-radius:50%;background:var(--muted2);display:inline-block;flex-shrink:0}
 .user-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:400;display:none;padding:6px 0}
 .user-menu.open{display:block}
 .user-menu-item{padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text)}
@@ -359,6 +380,24 @@ svg#fc-svg{display:block;min-width:1400px;min-height:700px;background:var(--bg2)
     <button class="tab"    id="tab-flowchart" onclick="setView('flowchart',this)">📊 Fluxograma</button>
     <button class="tab"    id="tab-dash"      onclick="setView('dash',this)">📊 Dashboard</button>
     <button class="tab"    id="tab-contatos"  onclick="setView('contatos',this)">👤 Contatos</button>
+    <button class="tab"    id="tab-calendario" onclick="setView('calendario',this)">📅 Calendário</button>
+  </div>
+  <!-- Views dropdown (telas pequenas) -->
+  <div class="nav-dd-wrap nav-views-dd" id="nav-views-dd" style="display:none">
+    <button class="nav-dd-btn has-active" id="nav-views-btn" onclick="toggleNavDD('nav-views-dd');event.stopPropagation()">
+      <span id="nav-views-lbl">🗺️ Mapa</span>
+      <span class="dd-arrow">▾</span>
+    </button>
+    <div class="nav-dd-menu" id="nav-views-menu">
+      <div class="nav-dd-item on"  onclick="setViewDD('mapa','🗺️ Mapa')">🗺️ Mapa</div>
+      <div class="nav-dd-item"     onclick="setViewDD('kanban','⬛ Kanban')">⬛ Kanban</div>
+      <div class="nav-dd-item"     onclick="setViewDD('colunas','▦ Processos')">▦ Processos</div>
+      <div class="nav-dd-item"     onclick="setViewDD('versoes','🏷️ Versões')">🏷️ Versões</div>
+      <div class="nav-dd-item"     onclick="setViewDD('flowchart','📊 Fluxograma')">📊 Fluxograma</div>
+      <div class="nav-dd-item"     onclick="setViewDD('dash','📊 Dashboard')">📊 Dashboard</div>
+      <div class="nav-dd-item"     onclick="setViewDD('contatos','👤 Contatos')">👤 Contatos</div>
+      <div class="nav-dd-item"     onclick="setViewDD('calendario','📅 Calendário')">📅 Calendário</div>
+    </div>
   </div>
   <div class="search-wrap">
     <input class="search-inp" id="search-inp" type="text" placeholder="Buscar itens..." oninput="applySearch(this.value)" autocomplete="off">
@@ -369,20 +408,45 @@ svg#fc-svg{display:block;min-width:1400px;min-height:700px;background:var(--bg2)
     <span class="user-nm" id="user-nm">Usuário</span>
     <span id="user-role-badge" class="role-membro">Membro</span>
     <div class="user-menu" id="user-menu">
-      <div class="user-menu-item" data-admin-only onclick="openUsersModal()">👥 Gerenciar Usuários</div>
-      <div class="user-menu-item danger" onclick="doLogout()">⏻ Sair</div>
+      <div class="user-menu-item" data-admin-only onclick="openUsersModal();event.stopPropagation()">👥 Gerenciar Usuários</div>
+      <div class="user-menu-item danger" onclick="doLogout();event.stopPropagation()">⏻ Sair</div>
     </div>
   </div>
   <div class="nav-r">
-    <button class="btn-s" data-admin-only onclick="seedData()">↺ Seed</button>
-    <button class="btn-s" onclick="openSeedModal()" style="border-color:#22d3ee;color:#22d3ee">📁 Seeds</button>
-    <button class="btn-s" onclick="shutdownServer()" style="border-color:#ef4444;color:#ef4444" title="Encerrar o servidor Flask">⏻ Desligar</button>
+    <!-- Botões expandidos (telas grandes) -->
+    <div class="nav-r-btns" style="display:flex;gap:8px;align-items:center">
+      <button id="btn-work-mode" onclick="toggleWorkMode()" title="Clique para alternar modo de trabalho" style="font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid #fbbf24;color:#fbbf24;background:transparent;cursor:pointer">● Offline</button>
+      <button class="btn-s" id="btn-sp-download" onclick="doSpDownload(this)" style="border-color:#22c55e;color:#22c55e" title="Baixar dados do SharePoint">⬇ Baixar SP</button>
+      <button class="btn-s" id="btn-sp-upload" onclick="doSpUpload(this)" style="border-color:#818cf8;color:#818cf8" title="Enviar dados para o SharePoint">⬆ Subir SP</button>
+      <button class="btn-s" onclick="doSeedSync(this)" title="Sincronizar dados no seed pessoal">🔄 Sync</button>
+      <button class="btn-s" onclick="openSeedModal()" style="border-color:#22d3ee;color:#22d3ee">📁 Seeds</button>
+      <button class="btn-s" onclick="shutdownServer()" style="border-color:#ef4444;color:#ef4444" title="Encerrar o servidor Flask">⏻ Desligar</button>
+    </div>
+    <!-- Dropdown de ferramentas (telas pequenas) -->
+    <div class="nav-dd-wrap nav-tools-dd" id="nav-tools-dd" style="display:none">
+      <button class="nav-dd-btn" onclick="toggleNavDD('nav-tools-dd');event.stopPropagation()" title="Ferramentas">
+        ⚙️ <span class="dd-arrow">▾</span>
+      </button>
+      <div class="nav-dd-menu" style="right:0;left:auto;min-width:200px">
+        <div class="nav-dd-item" id="btn-work-mode-dd" onclick="toggleWorkMode();closeNavDD('nav-tools-dd')" style="color:#fbbf24">● Offline</div>
+        <div class="nav-dd-sep"></div>
+        <div class="nav-dd-item" onclick="doSpDownload(document.getElementById('btn-sp-download'));closeNavDD('nav-tools-dd')" style="color:#22c55e">⬇ Baixar SP</div>
+        <div class="nav-dd-item" onclick="doSpUpload(document.getElementById('btn-sp-upload'));closeNavDD('nav-tools-dd')" style="color:#818cf8">⬆ Subir SP</div>
+        <div class="nav-dd-sep"></div>
+        <div class="nav-dd-item" onclick="doSeedSync();closeNavDD('nav-tools-dd')" title="Sincronizar seed pessoal">🔄 Sync Seed</div>
+        <div class="nav-dd-item" onclick="openSeedModal();closeNavDD('nav-tools-dd')" style="color:#22d3ee">📁 Seeds</div>
+        <div class="nav-dd-sep"></div>
+        <div class="nav-dd-item" onclick="shutdownServer()" style="color:#ef4444">⏻ Desligar</div>
+      </div>
+    </div>
+    <!-- + Nova sempre visível -->
     <button class="btn-n" onclick="openItemModal()">+ Nova</button>
   </div>
 </nav>
 
 <!-- BARRA DE PROJETO -->
 <div class="proj-info-bar hide" id="proj-info-bar">
+  <span id="pib-resp" style="font-weight:700;color:var(--cyan)"></span>
   <span id="pib-obj" class="pib-obj"></span>
   <span id="pib-repo" class="pib-repo"></span>
 </div>
@@ -517,6 +581,35 @@ svg#fc-svg{display:block;min-width:1400px;min-height:700px;background:var(--bg2)
   </div>
 </div>
 
+
+<!-- CALENDÁRIO -->
+<div id="view-calendario" class="view">
+  <div style="max-width:1100px;margin:0 auto;padding:0 4px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onclick="calNav(-1)" style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:5px 12px;cursor:pointer;font-size:14px">‹</button>
+        <div id="cal-title" style="font-size:15px;font-weight:800;color:var(--text);min-width:160px;text-align:center"></div>
+        <button onclick="calNav(1)"  style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:5px 12px;cursor:pointer;font-size:14px">›</button>
+        <button onclick="calGoToday()" style="background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--muted);padding:5px 12px;cursor:pointer;font-size:12px">Hoje</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span>Alta</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block"></span>Média</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block"></span>Baixa</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border-radius:10px;overflow:hidden">
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">DOM</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">SEG</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">TER</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">QUA</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">QUI</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">SEX</div>
+      <div style="background:var(--bg2);padding:8px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)">SÁB</div>
+      <div id="cal-grid" style="display:contents"></div>
+    </div>
+  </div>
+</div>
 <!-- CONTATOS -->
 <div id="view-contatos" class="view">
   <div style="max-width:860px;margin:0 auto;padding:0 4px">
@@ -624,6 +717,7 @@ svg#fc-svg{display:block;min-width:1400px;min-height:700px;background:var(--bg2)
     </div>
     <div class="fr"><label>Objetivo</label><textarea id="p-objetivo" placeholder="Por que este projeto existe? Qual o objetivo principal?" style="min-height:54px"></textarea></div>
     <div class="fr"><label>Repositório / Doc</label><input type="text" id="p-repo" placeholder="https://github.com/... ou caminho local"></div>
+    <div class="fr"><label>Responsável</label><input type="text" id="p-responsavel" placeholder="Nome do responsável pelo projeto..."></div>
     <div class="modal-btns"><button class="btn-cancel" onclick="closeProjModal()">Cancelar</button><button class="btn-ok" onclick="saveProject()">Salvar</button></div>
   </div>
 </div>
@@ -683,7 +777,7 @@ var _pid=null,_dragId=null,_verGroups={};
 var _filterSprint='',_filterPrio='',_search='';
 var _fcSaveTimer=null;
 var _dragOverCard=null,_dragOverPos='bot';
-var _authUser=null,_users=[],_contacts=[];
+var _authUser=null,_users=[],_contacts=[],_filterAnalyst=null;
 var _filterSpecialist='';
 
 var COLS=['backlog','andamento','concluido','descartado'];
@@ -707,13 +801,75 @@ async function api(method,url,body){
   var opts={method:method,headers:{'Content-Type':'application/json'}};
   if(body)opts.body=JSON.stringify(body);
   var r=await fetch(url,opts);
-  return r.json();
+  var text=await r.text();
+  try{ return JSON.parse(text); }
+  catch(e){
+    // Servidor retornou HTML (provavelmente 500) — transforma em objeto de erro legível
+    var snippet=text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,200);
+    throw new Error('HTTP '+r.status+': '+snippet);
+  }
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 // ── AUTH / LOGIN ────────────────────────────────────────────────────────────────
 function isAdmin(){return _authUser&&_authUser.role==='admin';}
 function isPrivileged(){return _authUser&&(_authUser.role==='admin'||_authUser.role==='lider');}
+
+// ── SP CONFIG MODAL ──────────────────────────────────────────────────────────
+var _spConfigCallback = null; // função a chamar após configurar
+
+async function _ensureSpConfig(callback){
+  // Verifica se o caminho OneDrive já está configurado e válido
+  var cfg = await api('GET', '/api/sp/config');
+  if(cfg && cfg.onedrive_ok){
+    // Já configurado — executa direto
+    if(callback) await callback();
+    return;
+  }
+  // Não configurado — abre modal
+  _spConfigCallback = callback;
+  var hint = document.getElementById('sp-config-hint');
+  var inp  = document.getElementById('sp-config-path');
+  if(cfg && cfg.onedrive_path) inp.value = cfg.onedrive_path; // preenche o que tinha
+  document.getElementById('sp-config-msg').style.display = 'none';
+  document.getElementById('ov-sp-config').classList.remove('hide');
+}
+
+function closeSpConfigModal(){
+  document.getElementById('ov-sp-config').classList.add('hide');
+  _spConfigCallback = null;
+}
+
+async function saveSpConfig(){
+  var path = document.getElementById('sp-config-path').value.trim();
+  var msgEl = document.getElementById('sp-config-msg');
+  var btn   = document.getElementById('btn-sp-config-save');
+  if(!path){ msgEl.textContent='⚠️ Informe o caminho.'; msgEl.style.display=''; msgEl.style.color='var(--amber)'; return; }
+  btn.disabled = true; btn.textContent = 'Salvando...';
+  var r = await api('POST', '/api/sp/config', { onedrive_path: path });
+  btn.disabled = false; btn.textContent = '💾 Salvar e Continuar';
+  if(r && r.ok){
+    msgEl.textContent = '✅ Caminho salvo! Conectando...';
+    msgEl.style.color = 'var(--green)';
+    msgEl.style.display = '';
+    // Atualiza status
+    await checkSpStatus();
+    setTimeout(async function(){
+      closeSpConfigModal();
+      // Executa a ação original que disparou o modal
+      if(_spConfigCallback){
+        var cb = _spConfigCallback;
+        _spConfigCallback = null;
+        await cb();
+      }
+    }, 800);
+  } else {
+    msgEl.textContent = '⚠️ ' + (r && r.error ? r.error : 'Erro ao salvar. Verifique se a pasta existe.');
+    msgEl.style.color = 'var(--red)';
+    msgEl.style.display = '';
+  }
+}
+
 async function checkAuth(){
   try{
     var r=await fetch('/api/auth/status');
@@ -721,12 +877,138 @@ async function checkAuth(){
     if(d.connected&&d.user){
       _authUser=d.user;
       await loadCurrentUser();
+      // Sempre verifica status do SP antes de abrir a tela
+      await checkSpStatus();
+      // Auto-baixa do SP se disponível (OneDrive ou Graph), independente do modo salvo
+      if(_spStatus && (_spStatus.onedrive_available || _spStatus.graph_authenticated)){
+        _workMode = 'online';
+        localStorage.setItem('workMode', 'online');
+        _applyWorkModeUI();
+        await doSpDownload(null);
+      }
       await loadAll();
     } else {
-      // Não autenticado — redireciona para a página de auth (estilo Torre Web)
       window.location.href='/auth';
     }
   }catch(e){console.error('checkAuth error',e); window.location.href='/auth';}
+}
+async function doSpDownload(btn){
+  // Garante que o caminho OneDrive está configurado antes de tentar
+  var _btn = btn;
+  await _ensureSpConfig(async function(){
+    await _doSpDownloadCore(_btn);
+  });
+}
+async function _doSpDownloadCore(btn){
+  if(btn){btn.disabled=true;btn.textContent='⬇ Baixando...';}
+  try{
+    var r=await api('POST','/api/sp/download-main');
+    if(!r){ if(btn){btn.disabled=false;btn.textContent='⬇ Baixar SP';} return; }
+    if(r.ok){
+      showToast('✅ '+r.message);
+      await loadAll();
+    } else {
+      alert('⚠️ '+(r.message||r.error||'Erro ao baixar do SharePoint'));
+    }
+  }catch(e){
+    alert('⚠️ Erro ao baixar: '+(e.message||e));
+  }
+  if(btn){btn.disabled=false;btn.textContent='⬇ Baixar SP';}
+}
+
+async function doSpUpload(btn){
+  var _btn = btn;
+  await _ensureSpConfig(async function(){
+    await _doSpUploadCore(_btn);
+  });
+}
+async function _doSpUploadCore(btn){
+  if(btn){btn.disabled=true;btn.textContent='⬆ Enviando...';}
+  try{
+    var r=await api('POST','/api/sp/push-main');
+    if(!r){ if(btn){btn.disabled=false;btn.textContent='⬆ Subir SP';} return; }
+    if(r.ok) showToast('✅ '+r.message);
+    else alert('⚠️ '+(r.message||r.error||'Erro ao enviar para o SharePoint'));
+  }catch(e){
+    alert('⚠️ Erro ao subir: '+(e.message||e));
+  }
+  if(btn){btn.disabled=false;btn.textContent='⬆ Subir SP';}
+}
+
+async function doSmartSync(btn){ await doSpDownload(btn); }
+
+var _workMode = (localStorage.getItem('workMode') || 'offline');
+var _spStatus = null; // cache do status retornado pelo backend
+
+function _applyWorkModeUI(){
+  var btn = document.getElementById('btn-work-mode');
+  if(!btn) return;
+  if(_workMode === 'online'){
+    var label = _spStatus && _spStatus.onedrive_available ? '● OneDrive' : '● Online (Graph)';
+    btn.textContent = label;
+    btn.style.color = '#4ade80';
+    btn.style.borderColor = '#4ade80';
+    var via = _spStatus && _spStatus.onedrive_available
+      ? 'via OneDrive local (' + (_spStatus.onedrive_path || '') + ')'
+      : 'via Graph API';
+    btn.title = 'Modo Online ' + via + '. Clique para trabalhar Offline.';
+  } else {
+    btn.textContent = '● Offline';
+    btn.style.color = '#fbbf24';
+    btn.style.borderColor = '#fbbf24';
+    btn.title = 'Modo Offline — dados salvos apenas localmente. Clique para ir Online.';
+  }
+  // Sincroniza botão no dropdown de ferramentas
+  var dd = document.getElementById('btn-work-mode-dd');
+  if(dd){ dd.textContent = btn.textContent; dd.style.color = btn.style.color; }
+}
+
+async function toggleWorkMode(){
+  if(_workMode === 'online'){
+    _workMode = 'offline';
+    localStorage.setItem('workMode', 'offline');
+    _applyWorkModeUI();
+    showToast('💾 Modo Offline — dados salvos apenas localmente.');
+  } else {
+    _workMode = 'online';
+    localStorage.setItem('workMode', 'online');
+    _applyWorkModeUI();
+    var via = _spStatus && _spStatus.onedrive_available ? 'OneDrive' : 'Graph API';
+    showToast('🌐 Modo Online via ' + via + ' — baixando dados...');
+    await doSpDownload(null);
+  }
+}
+
+function showToast(msg){
+  var t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+    'background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:10px 20px;' +
+    'border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 16px #0008;' +
+    'transition:opacity .4s';
+  document.body.appendChild(t);
+  setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 400); }, 2800);
+}
+
+async function checkSpStatus(){
+  try{
+    var r = await api('GET', '/api/sp/status');
+    if(r){ _spStatus = r; }
+  } catch(e){}
+  _applyWorkModeUI();
+}
+
+async function doSeedSync(btn){
+  if(btn)btn.disabled=true;
+  showToast('🔄 Sincronizando seed...');
+  try{
+    var r=await api('POST','/api/seed/sync');
+    showToast('✅ ' + (r.message || 'Seed sincronizado!'));
+  }catch(e){
+    showToast('❌ Erro ao sincronizar seed: '+(e.message||e));
+  }finally{
+    if(btn)btn.disabled=false;
+  }
 }
 async function doLogout(){
   await fetch('/api/auth/logout',{method:'POST'});
@@ -758,31 +1040,147 @@ function applyRoleUI(){
   document.querySelectorAll('[data-admin-only]').forEach(function(el){el.style.display=isAdm?'':'none';});
 }
 function toggleUserMenu(){var m=document.getElementById('user-menu');if(m)m.classList.toggle('open');}
+// ── Nav dropdowns ──────────────────────────────────────────────────────────
+function toggleNavDD(id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  var wasOpen=el.classList.contains('open');
+  // fecha todos
+  document.querySelectorAll('.nav-dd-wrap.open').forEach(function(d){d.classList.remove('open');});
+  if(!wasOpen)el.classList.add('open');
+}
+function closeNavDD(id){var el=document.getElementById(id);if(el)el.classList.remove('open');}
+function setViewDD(view,label){
+  // Fecha dropdown de views
+  closeNavDD('nav-views-dd');
+  // Atualiza label do botão
+  var lbl=document.getElementById('nav-views-lbl');
+  if(lbl)lbl.textContent=label;
+  // Marca item ativo no dropdown
+  document.querySelectorAll('#nav-views-menu .nav-dd-item').forEach(function(it){
+    it.classList.toggle('on', it.textContent.trim()===label.trim());
+  });
+  // Navega para a view
+  var fakeTab=document.getElementById('tab-'+view);
+  setView(view, fakeTab);
+}
+// Fecha dropdowns ao clicar fora
+document.addEventListener('click', function(e){
+  document.querySelectorAll('.nav-dd-wrap.open').forEach(function(d){
+    if(!d.contains(e.target))d.classList.remove('open');
+  });
+});
+// Sincroniza label do views-dd quando setView é chamado diretamente
+(function(){
+  var _origSetView = typeof setView === 'function' ? setView : null;
+  // será sobrescrito após o carregamento — patch via hook na função setView original
+})();
 document.addEventListener('click',function(e){
   var badge=document.getElementById('user-badge');
   if(badge&&!badge.contains(e.target)){var m=document.getElementById('user-menu');if(m)m.classList.remove('open');}
 });
 function openUsersModal(){renderUsersList();document.getElementById('ov-users').classList.remove('hide');}
 function closeUsersModal(){document.getElementById('ov-users').classList.add('hide');}
+function isOnline(u){
+  if(!u.last_seen)return false;
+  return (Date.now()-new Date(u.last_seen).getTime())<5*60*1000;
+}
 function renderUsersList(){
   var wrap=document.getElementById('users-list');wrap.innerHTML='';
   var isAdm=isAdmin();
-  _users.forEach(function(u){
+  var rl={'admin':'Admin','lider':'Líder','membro':'Membro'};
+  var rc={'admin':'role-admin','lider':'role-lider','membro':'role-membro'};
+  var sorted=_users.slice().sort(function(a,b){return isOnline(b)-isOnline(a);});
+  // Botão "Ver tudo"
+  var btnTudo=document.getElementById('btn-ver-tudo');
+  if(btnTudo)btnTudo.style.display=_filterAnalyst?'':'none';
+  if(!sorted.length){
+    wrap.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Nenhum usuário encontrado</div>';
+    return;
+  }
+  sorted.forEach(function(u){
     var isSelf=_authUser&&u.id===_authUser.id;
+    var online=isOnline(u);
+    var isFiltered=_filterAnalyst&&_filterAnalyst===(u.email||'').toLowerCase();
+    var lastSeenTxt='';
+    if(u.last_seen){
+      var diff=Math.round((Date.now()-new Date(u.last_seen).getTime())/60000);
+      lastSeenTxt=online?'online agora':(diff<60?diff+'min atrás':Math.round(diff/60)+'h atrás');
+    }
     var row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px';
-    row.innerHTML='<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan-d),var(--blue));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+esc(u.initials||'?')+'</div>'
+    row.className='user-filter-row'+(isFiltered?' active':'');
+    var r=u.role||'membro';
+    row.innerHTML='<div style="position:relative;flex-shrink:0">'
+      +'<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan-d),var(--blue));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff">'+esc(u.initials||'?')+'</div>'
+      +'<span class="'+(online?'online-dot':'offline-dot')+'" style="position:absolute;bottom:1px;right:1px;border:2px solid var(--bg3)"></span>'
+      +'</div>'
       +'<div style="flex:1"><div style="font-size:13px;font-weight:700">'+esc(u.name)+(isSelf?' <span style="font-size:9px;color:var(--muted)">(você)</span>':'')+'</div>'
-      +'<div style="font-size:11px;color:var(--muted)">'+esc(u.email||'')+'</div></div>'
+      +'<div style="font-size:11px;color:'+(online?'#22c55e':'var(--muted)')+'">'+esc(u.email||'')+(lastSeenTxt?' · '+lastSeenTxt:'')+'</div></div>'
       +(isAdm&&!isSelf
-        ?'<select onchange="setUserRole(\''+esc(u.id)+'\',this.value)" style="background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:4px 8px;font-size:11px">'
+        ?'<select onclick="event.stopPropagation()" onchange="setUserRole(\''+esc(u.id)+'\',this.value)" style="background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:4px 8px;font-size:11px">'
           +'<option value="admin"'+(u.role==='admin'?' selected':'')+'>Admin</option>'
           +'<option value="lider"'+(u.role==='lider'?' selected':'')+'>Líder</option>'
           +'<option value="membro"'+(u.role==='membro'?' selected':'')+'>Membro</option>'
           +'</select>'
-        :(function(){var rl={'admin':'Admin','lider':'Líder','membro':'Membro'};var rc={'admin':'role-admin','lider':'role-lider','membro':'role-membro'};var r=u.role||'membro';return '<span class="'+(rc[r]||'role-membro')+'">'+(rl[r]||'Membro')+'</span>';}()));
+        :'<span class="'+(rc[r]||'role-membro')+'">'+(rl[r]||'Membro')+'</span>')
+      +(isFiltered
+        ?'<span style="font-size:10px;color:var(--cyan);font-weight:700">● filtrado</span>'
+        :'<button class="btn-s" onclick="applyAnalystFilter(\''+esc((u.email||'').toLowerCase())+'\',\''+esc(u.name)+'\');event.stopPropagation()" style="font-size:10px;padding:3px 8px">🔍 Filtrar</button>');
     wrap.appendChild(row);
   });
+}
+function applySearch(q){
+  var s=q.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach(function(c){
+    var txt=(c.textContent||'').toLowerCase();
+    c.style.display=(!s||txt.includes(s))?'':'none';
+  });
+  var clr=document.getElementById('search-inp');
+  if(clr)clr.parentNode.querySelector('.search-clr').style.display=s?'':'none';
+}
+function clearSearch(){
+  var inp=document.getElementById('search-inp');
+  if(inp){inp.value='';applySearch('');}
+}
+function applyAnalystFilter(email, name){
+  _filterAnalyst = email;
+  var banner=document.getElementById('analyst-filter-banner');
+  var nm=document.getElementById('analyst-filter-name');
+  if(banner) banner.classList.add('on');
+  if(nm) nm.textContent=name;
+  closeUsersModal();
+  // Refaz a view atual
+  var activeView=document.querySelector('.view.on');
+  if(activeView){
+    var vid=activeView.id.replace('view-','');
+    var fakeBtn=document.getElementById('tab-'+vid);
+    setView(vid, fakeBtn||activeView);
+  }
+  showToast('🔍 Filtrando por '+name);
+}
+function clearAnalystFilter(){
+  _filterAnalyst=null;
+  var banner=document.getElementById('analyst-filter-banner');
+  if(banner) banner.classList.remove('on');
+  var btnTudo=document.getElementById('btn-ver-tudo');
+  if(btnTudo) btnTudo.style.display='none';
+  var activeView=document.querySelector('.view.on');
+  if(activeView){
+    var vid=activeView.id.replace('view-','');
+    var fakeBtn=document.getElementById('tab-'+vid);
+    setView(vid, fakeBtn||activeView);
+  }
+}
+function _filteredProjects(projects){
+  if(!_filterAnalyst) return projects;
+  return (projects||[]).filter(function(p){
+    return (p.owner_email||'').toLowerCase()===_filterAnalyst;
+  });
+}
+function _filteredItems(items, projects){
+  if(!_filterAnalyst) return items;
+  var pids=new Set(_filteredProjects(projects||[]).map(function(p){return p.id;}));
+  return (items||[]).filter(function(it){return pids.has(it.project_id);});
 }
 async function setUserRole(uid,role){
   try{var u=await api('PUT','/api/users/'+uid+'/role',{role:role});var idx=_users.findIndex(function(x){return x.id===uid;});if(idx>=0)_users[idx]=u;renderUsersList();}
@@ -811,7 +1209,12 @@ async function loadProjects(){
 }
 function renderProjDD(){
   var list=document.getElementById('proj-list'); list.innerHTML='';
-  _projects.forEach(function(p){
+  var visProj=_filteredProjects(_projects);
+  // Se o projeto atual não está na lista filtrada, troca para o primeiro visível
+  if(_filterAnalyst&&visProj.length&&!visProj.find(function(p){return p.id===_pid;})){
+    switchProj(visProj[0].id);
+  }
+  visProj.forEach(function(p){
     var d=document.createElement('div'); d.className='proj-opt'+(_pid===p.id?' active':'');
     d.innerHTML='<div class="proj-dot" style="background:'+p.color+'"></div>'+(p.icon||'')+'  '+esc(p.name);
     d.onclick=function(e){e.stopPropagation();switchProj(p.id);toggleDD();};
@@ -840,6 +1243,7 @@ function openProjModal(editId){
       document.getElementById('p-icon').value=p.icon||'';
       document.getElementById('p-objetivo').value=p.objetivo||'';
       document.getElementById('p-repo').value=p.repo||'';
+      document.getElementById('p-responsavel').value=p.responsavel||'';
     }
   } else {
     document.getElementById('p-name').value='';
@@ -847,6 +1251,7 @@ function openProjModal(editId){
     document.getElementById('p-icon').value='';
     document.getElementById('p-objetivo').value='';
     document.getElementById('p-repo').value='';
+    document.getElementById('p-responsavel').value='';
   }
   document.getElementById('ov-proj').classList.remove('hide');
   setTimeout(function(){document.getElementById('p-name').focus();},50);
@@ -854,7 +1259,7 @@ function openProjModal(editId){
 function closeProjModal(){document.getElementById('ov-proj').classList.add('hide');}
 async function saveProject(){
   var name=document.getElementById('p-name').value.trim(); if(!name)return;
-  var payload={name:name,color:document.getElementById('p-color').value,icon:document.getElementById('p-icon').value||'📁',objetivo:document.getElementById('p-objetivo').value.trim(),repo:document.getElementById('p-repo').value.trim()};
+  var payload={name:name,color:document.getElementById('p-color').value,icon:document.getElementById('p-icon').value||'📁',objetivo:document.getElementById('p-objetivo').value.trim(),repo:document.getElementById('p-repo').value.trim(),responsavel:document.getElementById('p-responsavel').value.trim()};
   var eid=document.getElementById('p-id').value;
   if(eid){
     var upd=await api('PUT','/api/projects/'+eid,payload);
@@ -867,8 +1272,10 @@ async function saveProject(){
 }
 function updateProjInfoBar(p){
   var bar=document.getElementById('proj-info-bar');
-  if(!p||(!(p.objetivo||'').trim()&&!(p.repo||'').trim())){bar.classList.add('hide');return;}
+  if(!p||(!(p.objetivo||'').trim()&&!(p.repo||'').trim()&&!(p.responsavel||'').trim())){bar.classList.add('hide');return;}
   bar.classList.remove('hide');
+  var resp=document.getElementById('pib-resp');
+  resp.textContent=(p.responsavel||'').trim()?(('👤 '+(p.responsavel||'').trim())):'';
   var obj=document.getElementById('pib-obj');
   var repo=document.getElementById('pib-repo');
   obj.textContent=(p.objetivo||'').trim();
@@ -882,6 +1289,16 @@ function updateProjInfoBar(p){
 
 // ── VIEWS ─────────────────────────────────────────────────────────────────────
 function setView(v,btn){
+  // Sincroniza dropdown de views (telas pequenas)
+  (function(){
+    var _labels={'mapa':'🗺️ Mapa','kanban':'⬛ Kanban','colunas':'▦ Processos','versoes':'🏷️ Versões',
+                 'flowchart':'📊 Fluxograma','dash':'📊 Dashboard','contatos':'👤 Contatos','calendario':'📅 Calendário','bases':'📥 Bases'};
+    var lbl=document.getElementById('nav-views-lbl');
+    if(lbl&&_labels[v])lbl.textContent=_labels[v];
+    document.querySelectorAll('#nav-views-menu .nav-dd-item').forEach(function(it){
+      it.classList.toggle('on', it.getAttribute('onclick')&&it.getAttribute('onclick').indexOf("'"+v+"'")>-1);
+    });
+  })();
   document.querySelectorAll('.view').forEach(function(e){e.classList.remove('on');});
   document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
   document.getElementById('view-'+v).classList.add('on'); btn.classList.add('on');
@@ -891,6 +1308,7 @@ function setView(v,btn){
   if(v==='mapa') renderMapa();
   if(v==='dash') renderDash();
   if(v==='contatos') loadUsersAndContacts().then(function(){renderContactsList();renderContactsTab();});
+  if(v==='calendario') loadCalendar();
 }
 
 // ── ITEMS ─────────────────────────────────────────────────────────────────────
@@ -921,11 +1339,13 @@ async function loadItems(){
 async function loadVersions(){if(!_pid)return;_versions=await api('GET','/api/versions?project='+_pid);renderVersions();}
 
 function renderKanban(){
+  var _afPids=_filterAnalyst?new Set(_filteredProjects(_projects).map(function(p){return p.id;})):null;
   COLS.forEach(function(s){
     var col=document.getElementById('col-'+s);
         var q=_search.toLowerCase();
     var its=_items.filter(function(i){
       if(i.status!==s)return false;
+      if(_afPids&&!_afPids.has(i.project_id))return false;
       if(_filterPrio&&i.prioridade!==_filterPrio)return false;
       if(_filterSprint&&i.sprint!==_filterSprint)return false;
       if(_filterSpecialist&&i.assignee_id!==_filterSpecialist)return false;
@@ -975,9 +1395,11 @@ function makeCard(item){
   var canEdit=isOwner||isPrivileged();
   var canDel=isOwner||isPrivileged();
   var acts='<div class="card-act">'+(canEdit?'<button title="Editar" data-id="'+item.id+'" onclick="editItemById(this.dataset.id)">✏️</button>':'')+(canDel?'<button style="color:var(--red)" title="Apagar" data-id="'+item.id+'" onclick="delItem(this.dataset.id)">✕</button>':'')+'</div>';
-  // Owner badge (mostra quem criou se não for o usuário atual)
+  // Owner badge (mostra quem criou se não for o usuário atual — compara por email)
   var ownerBadge='';
-  if(item.owner_id&&_authUser&&item.owner_id!==_authUser.id&&item.owner_name){
+  var _ownerEmail=(item.owner_email||'').toLowerCase();
+  var _myEmail=(_authUser&&(_authUser.email||_authUser.mail||'')).toLowerCase();
+  if(item.owner_name&&_ownerEmail&&_myEmail&&_ownerEmail!==_myEmail){
     var _ini=''.concat(...(item.owner_name||'?').split(' ').slice(0,2).map(function(w){return w[0]?w[0].toUpperCase():''}));
     ownerBadge='<span class="owner-badge" title="Criado por '+esc(item.owner_name)+'">'+_ini+'</span>';
   }
@@ -1038,10 +1460,12 @@ function clearColFilter(){
 }
 function renderColunas(){
   var board=document.getElementById('colboard'); board.innerHTML='';
+  var _afPids2=_filterAnalyst?new Set(_filteredProjects(_projects).map(function(p){return p.id;})):null;
   CATS.forEach(function(cat){
     var q2=_search.toLowerCase();
     var catItems=_items.filter(function(i){
       if(i.categoria!==cat)return false;
+      if(_afPids2&&!_afPids2.has(i.project_id))return false;
       if(q2&&!(i.titulo||'').toLowerCase().includes(q2)&&!(i.descricao||'').toLowerCase().includes(q2))return false;
       if(_filterSpecialist&&i.assignee_id!==_filterSpecialist)return false;
       return true;
@@ -1680,25 +2104,26 @@ function renderDash(){
 
   if(typeof Chart === 'undefined') return;
 
-  var radarOpts = function(color){return {responsive:true,plugins:{legend:{display:false}},scales:{r:{ticks:{display:false,stepSize:1},grid:{color:'rgba(255,255,255,0.06)'},pointLabels:{color:'#94a3b8',font:{size:10}},beginAtZero:true}}};};
+  var catColors = CATS.map(function(c){return CAT_COLOR[c]||'#94a3b8';});
+  var radarOpts = function(borderClr,bgClr){return {responsive:true,plugins:{legend:{display:false}},scales:{r:{ticks:{display:false,stepSize:1},grid:{color:'rgba(255,255,255,0.06)'},pointLabels:{color:catColors,font:{size:11,weight:'600'}},beginAtZero:true,angleLines:{color:'rgba(255,255,255,0.06)'}}}};};
 
   // ── Radar Concluídos ────────────────────────────────────────────────────
   var concluidos = items.filter(function(i){return i.status==='concluido';});
   var radarConc  = CATS.map(function(cat){return concluidos.filter(function(i){return i.categoria===cat;}).length;});
   var cConc=document.getElementById('db-radar');
-  if(cConc)window._radarChart=new Chart(cConc,{type:'radar',data:{labels:CATS,datasets:[{label:'Concluídos',data:radarConc,backgroundColor:'rgba(34,197,94,0.15)',borderColor:'rgba(34,197,94,0.9)',borderWidth:2,pointBackgroundColor:'rgba(34,197,94,0.9)',pointRadius:4}]},options:radarOpts('green')});
+  if(cConc)window._radarChart=new Chart(cConc,{type:'radar',data:{labels:CATS,datasets:[{label:'Concluídos',data:radarConc,backgroundColor:'rgba(34,197,94,0.12)',borderColor:'rgba(34,197,94,0.8)',borderWidth:2,pointBackgroundColor:catColors,pointBorderColor:'#0d1117',pointRadius:5,pointHoverRadius:7}]},options:radarOpts()});
 
   // ── Radar Em Andamento ──────────────────────────────────────────────────
   var andItems  = items.filter(function(i){return i.status==='andamento'||i.status==='revisao';});
   var radarAnd  = CATS.map(function(cat){return andItems.filter(function(i){return i.categoria===cat;}).length;});
   var cAnd=document.getElementById('db-andamento');
-  if(cAnd)window._andamentoChart=new Chart(cAnd,{type:'radar',data:{labels:CATS,datasets:[{label:'Andamento',data:radarAnd,backgroundColor:'rgba(34,211,238,0.15)',borderColor:'rgba(34,211,238,0.9)',borderWidth:2,pointBackgroundColor:'rgba(34,211,238,0.9)',pointRadius:4}]},options:radarOpts('cyan')});
+  if(cAnd)window._andamentoChart=new Chart(cAnd,{type:'radar',data:{labels:CATS,datasets:[{label:'Andamento',data:radarAnd,backgroundColor:'rgba(34,211,238,0.12)',borderColor:'rgba(34,211,238,0.8)',borderWidth:2,pointBackgroundColor:catColors,pointBorderColor:'#0d1117',pointRadius:5,pointHoverRadius:7}]},options:radarOpts()});
 
   // ── Radar Backlog ────────────────────────────────────────────────────────
   var bklItems  = items.filter(function(i){return i.status==='backlog';});
   var radarBkl  = CATS.map(function(cat){return bklItems.filter(function(i){return i.categoria===cat;}).length;});
   var cBkl=document.getElementById('db-backlog');
-  if(cBkl)window._backlogChart=new Chart(cBkl,{type:'radar',data:{labels:CATS,datasets:[{label:'Backlog',data:radarBkl,backgroundColor:'rgba(100,116,139,0.15)',borderColor:'rgba(100,116,139,0.8)',borderWidth:2,pointBackgroundColor:'rgba(100,116,139,0.8)',pointRadius:4}]},options:radarOpts('muted')});
+  if(cBkl)window._backlogChart=new Chart(cBkl,{type:'radar',data:{labels:CATS,datasets:[{label:'Backlog',data:radarBkl,backgroundColor:'rgba(100,116,139,0.12)',borderColor:'rgba(100,116,139,0.7)',borderWidth:2,pointBackgroundColor:catColors,pointBorderColor:'#0d1117',pointRadius:5,pointHoverRadius:7}]},options:radarOpts()});
 
   window._radarChart = new Chart(canvas, {
     type: 'radar',
@@ -1866,10 +2291,127 @@ function renderContactsTab(){
   });
 }
 
+
+// ── CALENDÁRIO ────────────────────────────────────────────────────────────────
+var _calYear=new Date().getFullYear(), _calMonth=new Date().getMonth();
+var _calEntries=[], _calEditId=null, _calSelDate=null;
+var CRIT_COLOR={Alta:'#ef4444',Média:'#f59e0b',Baixa:'#22c55e'};
+var MESES_CAL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+async function loadCalendar(){
+  try{_calEntries=await api('GET','/api/calendario');}catch(e){_calEntries=[];}
+  renderCalendar();
+}
+function calNav(dir){ _calMonth+=dir; if(_calMonth>11){_calMonth=0;_calYear++;}else if(_calMonth<0){_calMonth=11;_calYear--;} renderCalendar(); }
+function calGoToday(){ _calYear=new Date().getFullYear(); _calMonth=new Date().getMonth(); renderCalendar(); }
+
+function renderCalendar(){
+  document.getElementById('cal-title').textContent = MESES_CAL[_calMonth]+' '+_calYear;
+  var grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  var first = new Date(_calYear, _calMonth, 1).getDay();
+  var days  = new Date(_calYear, _calMonth+1, 0).getDate();
+  var today = new Date(); today.setHours(0,0,0,0);
+
+  // empty cells before first day
+  for(var i=0;i<first;i++){
+    var e=document.createElement('div');
+    e.style.cssText='background:var(--bg1);padding:8px;min-height:90px';
+    grid.appendChild(e);
+  }
+
+  for(var d=1;d<=days;d++){
+    var dateStr = _calYear+'-'+String(_calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var dayEntries = _calEntries.filter(function(e){return e.data===dateStr;});
+    var isToday = new Date(_calYear,_calMonth,d).getTime()===today.getTime();
+
+    var cell = document.createElement('div');
+    cell.style.cssText='background:var(--bg2);padding:8px;min-height:90px;cursor:pointer;transition:background .15s;position:relative';
+    if(isToday) cell.style.background='rgba(34,211,238,0.07)';
+    cell.onmouseenter=function(){this.style.background='var(--bg3)';};
+    cell.onmouseleave=function(){this.style.background=isToday?'rgba(34,211,238,0.07)':'var(--bg2)';};
+
+    var dayNum = document.createElement('div');
+    dayNum.style.cssText='font-size:12px;font-weight:'+(isToday?'900':'600')+';color:'+(isToday?'var(--cyan)':'var(--muted)')+';margin-bottom:5px';
+    dayNum.textContent = d;
+    cell.appendChild(dayNum);
+
+    dayEntries.forEach(function(ev){
+      var tag=document.createElement('div');
+      var c=CRIT_COLOR[ev.criticidade]||'#64748b';
+      tag.style.cssText='font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid '+c+';background:rgba(0,0,0,0.3);color:var(--text)';
+      tag.title=ev.nome+(ev.bu?' ['+ev.bu+']':'')+' — '+ev.criticidade;
+      tag.textContent=ev.nome;
+      tag.onclick=function(e2){e2.stopPropagation();openCalModal(dateStr,ev);};
+      cell.appendChild(tag);
+    });
+
+    (function(ds){
+      cell.onclick=function(){openCalModal(ds,null);};
+    })(dateStr);
+
+    var addBtn=document.createElement('div');
+    addBtn.style.cssText='position:absolute;bottom:4px;right:6px;font-size:16px;color:var(--muted2);opacity:0;transition:opacity .15s;cursor:pointer;line-height:1';
+    addBtn.textContent='+';
+    cell.onmouseenter=(function(btn,ds){return function(){btn.style.opacity='1';this.style.background='var(--bg3)';};cell._ds=ds;})(addBtn,dateStr);
+    cell.onmouseleave=(function(btn){return function(){btn.style.opacity='0';this.style.background=isToday?'rgba(34,211,238,0.07)':'var(--bg2)';};})(addBtn);
+    cell.appendChild(addBtn);
+
+    grid.appendChild(cell);
+  }
+}
+
+function openCalModal(dateStr, entry){
+  _calSelDate=dateStr;
+  _calEditId=entry?entry.id:null;
+  var d=new Date(dateStr+'T12:00:00');
+  document.getElementById('cal-modal-title').textContent=(entry?'Editar':'Novo Recebimento — ')+
+    (entry?'':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}));
+  document.getElementById('cal-nome').value=entry?entry.nome||'':'';
+  document.getElementById('cal-bu').value=entry?entry.bu||'':'';
+  document.getElementById('cal-resp').value=entry?entry.responsavel||'':'';
+  document.getElementById('cal-crit').value=entry?entry.criticidade||'Alta':'Alta';
+  document.getElementById('cal-obs').value=entry?entry.obs||'':'';
+  document.getElementById('cal-del-btn').style.display=entry?'':'none';
+  document.getElementById('ov-calendario').classList.remove('hide');
+  setTimeout(function(){document.getElementById('cal-nome').focus();},50);
+}
+function closeCalModal(){document.getElementById('ov-calendario').classList.add('hide');}
+
+async function saveCal(){
+  var nome=document.getElementById('cal-nome').value.trim();
+  if(!nome){alert('Nome é obrigatório.');return;}
+  var payload={
+    nome:nome, bu:document.getElementById('cal-bu').value.trim(),
+    responsavel:document.getElementById('cal-resp').value.trim(),
+    criticidade:document.getElementById('cal-crit').value,
+    obs:document.getElementById('cal-obs').value.trim(),
+    data:_calSelDate
+  };
+  if(_calEditId){
+    var upd=await api('PUT','/api/calendario/'+_calEditId,payload);
+    var idx=_calEntries.findIndex(function(e){return e.id===_calEditId;});
+    if(idx>=0)_calEntries[idx]=upd; else _calEntries.push(upd);
+  } else {
+    var nc=await api('POST','/api/calendario',payload);
+    _calEntries.push(nc);
+  }
+  closeCalModal();
+  renderCalendar();
+}
+
+async function delCal(){
+  if(!_calEditId||!confirm('Apagar este recebimento?'))return;
+  await api('DELETE','/api/calendario/'+_calEditId);
+  _calEntries=_calEntries.filter(function(e){return e.id!==_calEditId;});
+  closeCalModal();
+  renderCalendar();
+}
+
 // ── KEYBOARD ──────────────────────────────────────────────────────────────────
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
-    ['ov-item','ov-ver','ov-proj','ov-mapa','ov-git','ov-comment','ov-seeds','ov-fc-label','ov-contacts'].forEach(function(id){document.getElementById(id).classList.add('hide');});
+    ['ov-item','ov-ver','ov-proj','ov-mapa','ov-git','ov-comment','ov-seeds','ov-fc-label','ov-contacts','ov-calendario','ov-sp-config','ov-users'].forEach(function(id){document.getElementById(id).classList.add('hide');});
     _fconnFrom=null;document.getElementById('fc-prev').style.display='none';
     if(_authPoll){clearInterval(_authPoll);_authPoll=null;}
   }
@@ -1881,6 +2423,11 @@ document.addEventListener('keydown',function(e){
 
 checkAuth();
 
+// Polling: atualiza last_seen a cada 60s (mantém presença online)
+setInterval(async function(){
+  try{ await api('GET','/api/me'); }catch(e){}
+}, 60000);
+
 // ══ SEEDS ════════════════════════════════════════════════════════════════
 var _seedsData = [];
 var _seedActivePpt = null;
@@ -1891,9 +2438,9 @@ function _seedAutoNome(esp) {
   var mes = meses[d.getMonth()], ano = String(d.getFullYear()).slice(2);
   if (esp && esp.trim()) {
     var safe = esp.trim().toUpperCase().replace(/[^A-Z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
-    return 'SEED_' + safe + '_' + mes + '.' + ano;
+    return 'SEED_' + safe + '_' + mes + '_' + ano;
   }
-  return 'SEED_' + mes + '.' + ano;
+  return 'SEED_' + mes + '_' + ano;
 }
 function openSeedModal(){
   var espInput  = document.getElementById('seed-especialista');
@@ -1937,7 +2484,7 @@ function _seedRowHtml(s) {
 }
 
 async function loadSeedsLista(){
-  var wrap = document.getElementById('seed-list-wrap');
+  var wrap = document.getElementById('seeds-lista');
   wrap.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:10px">Carregando...</p>';
   _seedsData = await api('GET','/api/seeds');
   if(!Array.isArray(_seedsData) || !_seedsData.length){
@@ -2024,6 +2571,61 @@ async function seedRestaurar(nome){
   else alert('Erro: '+(r.error||'desconhecido'));
 }
 
+async function criarSeed(btn){
+  var nome = document.getElementById('seed-nome').value.trim().toUpperCase();
+  var esp  = document.getElementById('seed-especialista').value.trim();
+  var opt  = document.querySelector('input[name="fechar-opt"]:checked');
+  var opcao = opt ? opt.value : 'nenhum';
+  var levar = document.getElementById('seed-levar-inacab').checked;
+  if(!nome){ showSeedMsg('⚠️ Informe o nome do seed.'); return; }
+  if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+
+  // 1. Salvar seed local (snapshot)
+  var r;
+  if(opcao === 'nenhum'){
+    r = await api('POST','/api/seeds',{name: nome, especialista: esp});
+  } else {
+    if(!confirm('Fechar período "'+nome+'"? Os itens '+(levar?'inacabados ficam no sistema':'são removidos')+'.'))
+      { if(btn){btn.disabled=false;btn.textContent='💾 Criar Seed';} return; }
+    r = await api('POST','/api/seeds/fechar',{name: nome, especialista: esp, levar_inacabados: levar});
+    if(r && r.ok) await loadProjects();
+  }
+  if(!r || (!r.ok && !r.name)){ 
+    showSeedMsg('⚠️ Erro ao salvar seed: '+(r&&r.error||'desconhecido'));
+    if(btn){btn.disabled=false;btn.textContent='💾 Criar Seed';} return;
+  }
+  // Feedback da sincronização com SharePoint/OneDrive
+  var viaMsg = r.via === 'onedrive' ? ' ☁️ OneDrive'
+             : r.via === 'graph'    ? ' ☁️ SharePoint'
+             : ' 💾 somente local';
+  var pathMsg = r.local_path ? '\n📂 '+r.local_path : '';
+  showSeedMsg('✅ Seed "'+nome+'" salvo.'+viaMsg+pathMsg);
+  await loadSeedsLista();
+
+  // 2. Se online, sincroniza o tracker_data.json principal com SP
+  if(_workMode === 'online' && r.via === 'local_only'){
+    if(btn) btn.textContent='Enviando ao SP...';
+    var sp = await api('POST','/api/sp/push-main');
+    if(sp && sp.ok)
+      showSeedMsg('✅ Seed salvo e tracker_data.json atualizado no SharePoint.');
+    else if(sp && !sp.ok)
+      showSeedMsg('⚠️ Seed salvo localmente. Falha ao sincronizar SP: '+(sp.message||sp.error||'erro'));
+  }
+
+  if(btn){btn.disabled=false;btn.textContent='💾 Criar Seed';}
+}
+
+async function showSeedPaths(){
+  var r = await api('GET','/api/debug/paths');
+  if(!r) return;
+  var msg = '📂 Base: '+r.base_dir+'\n'
+          + '📄 Dados: '+r.data_file+'\n'
+          + '🌱 Seeds: '+r.seed_dir+'\n'
+          + '\nArquivos na pasta seeds ('+r.seeds.length+'):\n'
+          + (r.seeds.length ? r.seeds.join('\n') : '(vazia)');
+  alert(msg);
+}
+
 function showSeedMsg(txt){
   var el = document.getElementById('seed-msg');
   el.textContent = txt; el.style.display = '';
@@ -2038,12 +2640,12 @@ async function populateDiffSelects(){
     seeds.forEach(function(s){var o=document.createElement('option');o.value=s.name;
       o.textContent=s.name+' ('+s.created_at+')';sel.appendChild(o);});
   });
-  document.getElementById('diff-result').innerHTML='';
+  document.getElementById('seed-diff-result').innerHTML='';
 }
 async function runSeedDiff(){
   var na=document.getElementById('diff-seed-a').value;
   var nb=document.getElementById('diff-seed-b').value;
-  var res=document.getElementById('diff-result');
+  var res=document.getElementById('seed-diff-result');
   if(!na||!nb){res.innerHTML='<div class="diff-empty">Selecione os dois seeds.</div>';return;}
   if(na===nb){res.innerHTML='<div class="diff-empty">Selecione seeds diferentes.</div>';return;}
   res.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">Comparando...</div>';
@@ -2080,6 +2682,74 @@ async function runSeedDiff(){
 }
 
 </script>
+
+<!-- ══ CALENDÁRIO MODAL ════════════════════════════════════════════════ -->
+
+<!-- ══ SP CONFIG MODAL ════════════════════════════════════════════════ -->
+<div class="ov hide" id="ov-sp-config" onclick="if(event.target===this)closeSpConfigModal()">
+  <div class="modal" style="max-width:520px">
+    <h2>⚙️ Configurar Pasta do SharePoint</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+      Informe o caminho local da pasta do OneDrive sincronizada com o SharePoint.<br>
+      Este caminho será salvo automaticamente para os próximos acessos.
+    </p>
+    <div>
+      <label style="font-size:11px;font-weight:700;color:var(--muted)">CAMINHO DA PASTA TRACKER (OneDrive local)</label>
+      <input type="text" id="sp-config-path" placeholder="Ex: C:\Users\joao\OneDrive - Empresa\TRACKER"
+        style="margin-top:6px;width:100%;font-size:12px;font-family:monospace">
+      <p id="sp-config-hint" style="font-size:11px;color:var(--muted);margin-top:6px">
+        Cole o caminho completo da pasta TRACKER que está sincronizada com o OneDrive.
+      </p>
+    </div>
+    <div id="sp-config-msg" style="display:none;margin-top:10px;font-size:12px;padding:8px 12px;border-radius:6px;border:1px solid var(--border2)"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+      <button class="btn-s" onclick="closeSpConfigModal()">Cancelar</button>
+      <button class="btn-ok" id="btn-sp-config-save" onclick="saveSpConfig()">💾 Salvar e Continuar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov hide" id="ov-calendario" onclick="if(event.target===this)closeCalModal()">
+  <div class="modal" style="max-width:460px">
+    <h2 id="cal-modal-title">Novo Recebimento</h2>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted)">Nome *</label>
+        <input type="text" id="cal-nome" placeholder="Nome do recebimento" style="margin-top:3px;width:100%">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted)">BU</label>
+          <input type="text" id="cal-bu" placeholder="Business Unit" style="margin-top:3px;width:100%">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:var(--muted)">Responsável</label>
+          <input type="text" id="cal-resp" placeholder="Nome do responsável" style="margin-top:3px;width:100%">
+        </div>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted)">Criticidade</label>
+        <select id="cal-crit" style="margin-top:3px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:7px 10px;font-size:13px">
+          <option value="Alta">🔴 Alta</option>
+          <option value="Média">🟡 Média</option>
+          <option value="Baixa">🟢 Baixa</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted)">Observações</label>
+        <textarea id="cal-obs" rows="3" placeholder="Observações..." style="margin-top:3px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:7px 10px;font-size:13px;resize:vertical"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:space-between;align-items:center">
+      <button id="cal-del-btn" onclick="delCal()" class="btn-cancel" style="display:none;border-color:var(--red);color:var(--red)">🗑 Apagar</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn-cancel" onclick="closeCalModal()">Cancelar</button>
+        <button class="btn-ok" onclick="saveCal()">Salvar</button>
+      </div>
+    </div>
+    <button class="close-btn" onclick="closeCalModal()">✕</button>
+  </div>
+</div>
 
 <!-- ══ FC LABEL MODAL ════════════════════════════════════════════════════ -->
 <div class="ov hide" id="ov-fc-label" onclick="if(event.target===this)closeLabelModal()">
@@ -2129,7 +2799,7 @@ async function runSeedDiff(){
           </div>
           <div style="flex:1;min-width:160px">
             <label>Nome do Seed</label>
-            <input type="text" id="seed-nome" placeholder="SEED_NOME_MES.ANO" style="margin-top:4px">
+            <input type="text" id="seed-nome" placeholder="SEED_NOME_MES_ANO" style="margin-top:4px">
           </div>
         </div>
         <div style="margin-top:8px">
@@ -2144,7 +2814,7 @@ async function runSeedDiff(){
           </label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn-ok" onclick="criarSeed()">💾 Criar Seed</button>
+          <button class="btn-ok" id="btn-criar-seed" onclick="criarSeed(this)">💾 Criar Seed</button>
           <button class="btn-cancel" onclick="closeSeedModal()">Cancelar</button>
         </div>
       </div>
@@ -2152,7 +2822,10 @@ async function runSeedDiff(){
 
     <!-- TAB: SEEDS SALVOS -->
     <div id="seed-pane-seeds" style="display:none">
-      <div id="seeds-lista" style="max-height:380px;overflow-y:auto"></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+        <button class="btn-s" id="btn-sp-refresh" style="font-size:11px;border-color:#22d3ee;color:#22d3ee" onclick="refreshSeedsFromSP()">↺ Atualizar do SharePoint</button>
+      </div>
+      <div id="seeds-lista" style="max-height:340px;overflow-y:auto"></div>
     </div>
 
     <!-- TAB: COMPARAR -->
@@ -2165,11 +2838,25 @@ async function runSeedDiff(){
       <div id="seed-diff-result" style="max-height:340px;overflow-y:auto"></div>
     </div>
 
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <div id="seed-msg" style="display:none;font-size:12px;color:var(--cyan);padding:6px 10px;background:var(--bg3);border-radius:6px;border:1px solid var(--border2);flex:1"></div>
+      <button class="btn-s" style="font-size:10px;flex-shrink:0;margin-left:8px;border-color:var(--muted2);color:var(--muted)" onclick="showSeedPaths()" title="Ver onde os arquivos estão salvos">📂 Caminhos</button>
+    </div>
     <button class="close-btn" onclick="closeSeedModal()">✕</button>
   </div>
 </div>
 
 <!-- ══ CONTACTS MODAL ══════════════════════════════════════════════════ -->
+<div class="ov hide" id="ov-users" onclick="if(event.target===this)closeUsersModal()">
+  <div class="modal" style="max-width:520px">
+    <h2>👥 Usuários</h2>
+    <div id="users-list" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;margin-bottom:16px"></div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn-cancel" onclick="closeUsersModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="ov hide" id="ov-contacts" onclick="if(event.target===this)closeContactModal()">
   <div class="modal" style="max-width:580px">
     <h2>👤 Contatos</h2>
@@ -2209,10 +2896,12 @@ async function runSeedDiff(){
       </div>
       <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
         <button class="btn-cancel" onclick="ctCancelEdit()" id="ct-cancel-btn" style="display:none">Cancelar</button>
-        <button class="btn-ok" onclick="ctSave()">Salvar Contato</button>
+        <button class="btn-ok" onclick="ctSave()">Salvar</button>
       </div>
     </div>
-    <button class="close-btn" onclick="closeContactModal()">✕</button>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn-cancel" onclick="closeContactModal()">Fechar</button>
+    </div>
   </div>
 </div>
 
