@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>TRACKER v3 — Diagrama UML</title>
+<style>
+:root{--bg:#0f1117;--bg2:#161b25;--bg3:#1e2535;--border:#2a3347;--text:#e2e8f0;--muted:#64748b;--cyan:#22d3ee;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+header{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+header h1{font-size:16px;font-weight:800;color:var(--cyan);}
+header span{font-size:12px;color:var(--muted);}
+.tabs{display:flex;gap:0;padding:12px 28px 0;border-bottom:1px solid var(--border);}
+.tab{padding:7px 16px;border-radius:7px 7px 0 0;cursor:pointer;font-size:12px;font-weight:600;
+     border:1px solid transparent;color:var(--muted);background:transparent;}
+.tab:hover{color:var(--text);background:var(--bg2);}
+.tab.on{color:var(--cyan);background:var(--bg2);border-color:var(--border);border-bottom-color:var(--bg2);}
+.view{display:none;padding:24px 28px;}
+.view.on{display:block;}
+.wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;overflow:auto;}
+.desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;
+      background:var(--bg3);border-left:3px solid var(--cyan);padding:9px 14px;border-radius:4px;}
+svg{width:100%;height:auto;display:block;}
+</style>
+</head>
+<body>
+<header>
+  <h1>TRACKER v3 — Diagrama UML</h1>
+  <span>Flask + Vanilla JS · Multi-seed · MSAL Device Code · SharePoint/OneDrive</span>
+</header>
+<div class="tabs">
+  <button class="tab on" onclick="show('model',this)">📦 Modelo de Dados</button>
+  <button class="tab"    onclick="show('arch',this)">🏗️ Arquitetura</button>
+  <button class="tab"    onclick="show('auth',this)">🔐 Fluxo de Auth</button>
+  <button class="tab"    onclick="show('perm',this)">🛡️ Permissões</button>
+  <button class="tab"    onclick="show('sync',this)">🔄 Sincronização</button>
+</div>
+
+<div id="view-model" class="view on">
+  <div class="desc">Entidades principais. Cada analista tem seu próprio <code>tracker_{nome}_data.json</code>. O backend faz merge de todos no carregamento usando <code>_modified_at</code> para resolver conflitos.</div>
+  <div class="wrap"><svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22d3ee"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22c55e"/></marker>
+  <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#ef4444"/></marker>
+  <marker id="arr-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+  <marker id="arr-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+</defs>
+<rect x="10" y="20" width="255" height="120" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="10" y="20" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="10" y="41" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="10" y1="46" x2="265" y2="46" stroke="#2a3347" stroke-width="1"/>
+<text x="137" y="37" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#22d3ee">User</text>
+<text x="18" y="60" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ id: string</text>
+<text x="18" y="76" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ name: string</text>
+<text x="18" y="92" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ email: string</text>
+<text x="18" y="108" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ role: string</text>
+<text x="18" y="124" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ initials: string</text>
+<rect x="280" y="20" width="255" height="120" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="280" y="20" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="280" y="41" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="280" y1="46" x2="535" y2="46" stroke="#2a3347" stroke-width="1"/>
+<text x="407" y="37" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#a78bfa">Project</text>
+<text x="288" y="60" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ id: string</text>
+<text x="288" y="76" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ name: string</text>
+<text x="288" y="92" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ owner_email: string</text>
+<text x="288" y="108" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ objetivo: string</text>
+<text x="288" y="124" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ created_at: string</text>
+<rect x="550" y="20" width="255" height="152" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="550" y="20" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="550" y="41" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="550" y1="46" x2="805" y2="46" stroke="#2a3347" stroke-width="1"/>
+<text x="677" y="37" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#f59e0b">Item</text>
+<text x="558" y="60" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ id: string</text>
+<text x="558" y="76" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ title: string</text>
+<text x="558" y="92" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ status: string</text>
+<text x="558" y="108" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ priority: string</text>
+<text x="558" y="124" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ effort: string</text>
+<text x="558" y="140" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ parent_id: string</text>
+<text x="558" y="156" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ kanban_order: int</text>
+<rect x="10" y="270" width="255" height="88" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="10" y="270" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="10" y="291" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="10" y1="296" x2="265" y2="296" stroke="#2a3347" stroke-width="1"/>
+<text x="137" y="287" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#22c55e">TrackerConfig</text>
+<text x="18" y="310" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ analysts: array</text>
+<text x="18" y="326" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ project_permissions: dict</text>
+<text x="18" y="342" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ updated_at: string</text>
+<rect x="280" y="270" width="255" height="88" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="280" y="270" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="280" y="291" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="280" y1="296" x2="535" y2="296" stroke="#2a3347" stroke-width="1"/>
+<text x="407" y="287" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#22c55e">ProjectPermission</text>
+<text x="288" y="310" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ project_id: string</text>
+<text x="288" y="326" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ owners: array</text>
+<text x="288" y="342" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ allowed: array</text>
+<rect x="550" y="270" width="255" height="104" rx="6" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="550" y="270" width="255" height="26" rx="6" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<rect x="550" y="291" width="255" height="5" rx="0" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<line x1="550" y1="296" x2="805" y2="296" stroke="#2a3347" stroke-width="1"/>
+<text x="677" y="287" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#64748b">Version</text>
+<text x="558" y="310" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ id: string</text>
+<text x="558" y="326" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ name: string</text>
+<text x="558" y="342" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ status: string</text>
+<text x="558" y="358" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">+ project_id: string</text>
+<line x1="265" y1="80" x2="280" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="272" y="72" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">possui</text>
+<line x1="535" y1="80" x2="550" y2="96" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="542" y="83" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">contém</text>
+<line x1="265" y1="314" x2="280" y2="314" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="272" y="309" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">define</text>
+<line x1="407" y1="270" x2="407" y2="140" stroke="#22c55e" stroke-width="arr-g" marker-end="url(#arr)"/>
+<text x="412" y="245" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">controla</text>
+<path d="M 137 20 Q 137 5 677 5 L 677 20" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<text x="407" y="3" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">cria</text>
+<path d="M 805 65 Q 840 65 840 105 Q 840 145 805 145" stroke="#f59e0b" stroke-width="1.5" fill="none" marker-end="url(#arr-y)"/>
+<text x="843" y="105" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#f59e0b">subtarefa</text>
+</svg></div>
+</div>
+<div id="view-arch" class="view">
+  <div class="desc">SPA em Vanilla JS comunica com Flask via REST JSON. Dados armazenados em JSON por analista. Sincronização via OneDrive local → SharePoint. Token MSAL criptografado com DPAPI.</div>
+  <div class="wrap"><svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22d3ee"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22c55e"/></marker>
+  <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#ef4444"/></marker>
+  <marker id="arr-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+  <marker id="arr-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+</defs>
+<rect x="10" y="10" width="160" height="340" rx="8" fill="#13192a" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="18" y="24" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22d3ee">BROWSER</text>
+<rect x="190" y="10" width="290" height="220" rx="8" fill="#13192a" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="198" y="24" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#a78bfa">FLASK — app.py</text>
+<rect x="500" y="10" width="280" height="170" rx="8" fill="#13192a" stroke="#22c55e" stroke-width="1.5" opacity="1"/>
+<text x="508" y="24" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">ARQUIVOS — kit/</text>
+<rect x="190" y="250" width="290" height="180" rx="8" fill="#13192a" stroke="#f59e0b" stroke-width="1.5" opacity="1"/>
+<text x="198" y="264" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#f59e0b">AUTENTICAÇÃO MSAL</text>
+<rect x="500" y="200" width="280" height="230" rx="8" fill="#13192a" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="508" y="214" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22d3ee">SINCRONIZAÇÃO</text>
+<rect x="20" y="30" width="140" height="60" rx="6" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="90" y="57" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#22d3ee">SPA - index.html</text>
+<text x="90" y="71" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#64748b">Vanilla JS</text>
+<rect x="20" y="100" width="140" height="48" rx="5" fill="#161b25" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="90" y="124" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">Mapa / Kanban</text>
+<rect x="20" y="155" width="140" height="48" rx="5" fill="#161b25" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="90" y="179" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">Processos / Versoes</text>
+<rect x="20" y="210" width="140" height="48" rx="5" fill="#161b25" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="90" y="234" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">Acessos / Dashboard</text>
+<rect x="20" y="265" width="140" height="48" rx="5" fill="#161b25" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="90" y="289" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">Contatos / Calendario</text>
+<rect x="200" y="25" width="270" height="32" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="46" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#a78bfa">require_auth()</text>
+<rect x="200" y="63" width="270" height="32" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="84" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#e2e8f0">Rotas REST /api/*</text>
+<rect x="200" y="101" width="270" height="32" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="122" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#e2e8f0">load_data() — merge</text>
+<rect x="200" y="139" width="270" height="32" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="160" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#e2e8f0">save_data()</text>
+<rect x="200" y="177" width="270" height="32" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="198" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#e2e8f0">_can_edit_project()</text>
+<rect x="510" y="25" width="260" height="24" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="520" y="42" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_usuario_data.json</text>
+<rect x="510" y="55" width="260" height="24" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="520" y="72" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_eduardo_data.json</text>
+<rect x="510" y="85" width="260" height="24" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="520" y="102" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_amanda_data.json</text>
+<rect x="510" y="115" width="260" height="24" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="520" y="132" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22c55e">tracker_config.json (Fernet)</text>
+<rect x="510" y="145" width="260" height="24" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="520" y="162" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#f59e0b">.sp_token_cache.bin (DPAPI)</text>
+<rect x="200" y="265" width="270" height="50" rx="5" fill="#1e2535" stroke="#f59e0b" stroke-width="1.5" opacity="1"/>
+<text x="335" y="295" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#f59e0b">MSAL PublicClientApplication</text>
+<rect x="200" y="325" width="270" height="50" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="335" y="355" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="normal" fill="#94a3b8">Azure AD — Device Code Flow</text>
+<rect x="510" y="215" width="260" height="80" rx="5" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="640" y="250" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#22d3ee">OneDrive — pasta local</text>
+<text x="640" y="268" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#64748b">sincronizada automaticamente</text>
+<rect x="510" y="310" width="260" height="80" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="640" y="345" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#94a3b8">SharePoint Online</text>
+<text x="640" y="363" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#64748b">Microsoft Graph API</text>
+<line x1="160" y1="60" x2="190" y2="57" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="173" y="52" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">REST JSON</text>
+<line x1="480" y1="50" x2="510" y2="50" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="495" y="45" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">lê/grava</text>
+<line x1="335" y1="230" x2="335" y2="265" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="355" y="250" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">_get_token</text>
+<line x1="335" y1="315" x2="335" y2="325" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="335" y1="325" x2="335" y2="315" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<line x1="480" y1="120" x2="510" y2="255" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="495" y="182" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">push/download</text>
+<line x1="640" y1="295" x2="640" y2="310" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="640" y1="310" x2="640" y2="295" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg></div>
+</div>
+<div id="view-auth" class="view">
+  <div class="desc">MSAL Device Code Flow. Na primeira execução o usuário acessa microsoft.com/devicelogin e insere o código. O token fica em <code>kit/.sp_token_cache.bin</code> (DPAPI). Nas execuções seguintes o cache é usado silenciosamente.</div>
+  <div class="wrap"><svg viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22d3ee"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22c55e"/></marker>
+  <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#ef4444"/></marker>
+  <marker id="arr-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+  <marker id="arr-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+</defs>
+<rect x="15" y="10" width="110" height="35" rx="6" fill="#1e2535" stroke="#64748b" stroke-width="1.5" opacity="1"/>
+<text x="70" y="32" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#64748b">Usuário</text>
+<line x1="70" y1="45" x2="70" y2="510" stroke="#64748b" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="165" y="10" width="110" height="35" rx="6" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="220" y="32" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#22d3ee">Browser</text>
+<line x1="220" y1="45" x2="220" y2="510" stroke="#22d3ee" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="365" y="10" width="110" height="35" rx="6" fill="#1e2535" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="420" y="32" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#a78bfa">Flask</text>
+<line x1="420" y1="45" x2="420" y2="510" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="555" y="10" width="110" height="35" rx="6" fill="#1e2535" stroke="#f59e0b" stroke-width="1.5" opacity="1"/>
+<text x="610" y="32" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#f59e0b">MSAL/Cache</text>
+<line x1="610" y1="45" x2="610" y2="510" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 4"/>
+<rect x="745" y="10" width="110" height="35" rx="6" fill="#1e2535" stroke="#22c55e" stroke-width="1.5" opacity="1"/>
+<text x="800" y="32" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#22c55e">Azure AD</text>
+<line x1="800" y1="45" x2="800" y2="510" stroke="#22c55e" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="70" y1="70" x2="212" y2="70" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="145" y="66" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">Acessa localhost:5003</text>
+<line x1="220" y1="90" x2="412" y2="90" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="86" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">GET /</text>
+<line x1="420" y1="110" x2="602" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="515" y="106" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">_get_token()</text>
+<rect x="20" y="125" width="860" height="115" rx="4" fill="#13192a" stroke="#2a3347" stroke-width="1" opacity="1"/>
+<rect x="20" y="125" width="80" height="16" rx="3" fill="#2a3347" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="136" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#94a3b8">alt</text>
+<rect x="20" y="125" width="136" height="18" rx="3" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="25" y="138" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">Token válido no cache</text>
+<line x1="610" y1="145" x2="428" y2="145" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="515" y="141" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">token OK</text>
+<line x1="420" y1="162" x2="228" y2="162" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="158" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">render index.html</text>
+<line x1="20" y1="240" x2="880" y2="240" stroke="#2a3347" stroke-width="1"/>
+<rect x="20" y="239" width="136" height="18" rx="3" fill="#192535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="25" y="252" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#ef4444">Sem token ou expirado</text>
+<line x1="420" y1="265" x2="228" y2="265" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="261" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#ef4444">redirect /auth</text>
+<line x1="420" y1="283" x2="602" y2="283" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="515" y="279" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">initiate_device_flow()</text>
+<line x1="610" y1="300" x2="792" y2="300" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="705" y="296" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">POST /devicecode</text>
+<line x1="800" y1="317" x2="618" y2="317" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="705" y="313" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">user_code + device_code</text>
+<line x1="420" y1="334" x2="228" y2="334" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="330" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">exibe user_code</text>
+<line x1="220" y1="352" x2="78" y2="352" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="145" y="348" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">Acesse microsoft.com/devicelogin</text>
+<line x1="70" y1="375" x2="792" y2="375" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="435" y="371" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">insere código + faz login</text>
+<line x1="800" y1="393" x2="618" y2="393" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="705" y="389" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">access_token</text>
+<line x1="610" y1="410" x2="428" y2="410" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="515" y="406" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#f59e0b">salva token (DPAPI)</text>
+<line x1="420" y1="427" x2="228" y2="427" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="423" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">redirect /</text>
+<line x1="220" y1="465" x2="412" y2="465" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="461" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">GET /api/me</text>
+<line x1="420" y1="483" x2="228" y2="483" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="320" y="479" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">{ id, name, email, role }</text>
+</svg></div>
+</div>
+<div id="view-perm" class="view">
+  <div class="desc">Permissões em dois níveis: papel global (<code>admin</code>, <code>lider</code>, <code>membro</code>) + permissões por projeto (<code>owners[]</code> e <code>allowed[]</code>) armazenadas no <code>tracker_config.json</code> criptografado.</div>
+  <div class="wrap"><svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22d3ee"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22c55e"/></marker>
+  <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#ef4444"/></marker>
+  <marker id="arr-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+  <marker id="arr-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+</defs>
+<text x="200" y="18" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#94a3b8">Edição de Itens / Projetos</text>
+<rect x="140" y="25" width="120" height="30" rx="6" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="200" y="44" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#e2e8f0">Requisição</text>
+<line x1="200" y1="55" x2="200" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<polygon points="200,80 260,105 200,130 140,105" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="200" y="109" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22d3ee">Autenticado?</text>
+<line x1="200" y1="130" x2="200" y2="158" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="265" y1="105" x2="340" y2="105" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arr-r)"/>
+<text x="300" y="99" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#ef4444">Não</text>
+<rect x="339" y="91" width="82" height="28" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="339" cy="105" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="421" cy="105" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+<text x="380" y="109" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#ef4444">401</text>
+<polygon points="200,150 260,175 200,200 140,175" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="200" y="179" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22d3ee">Papel global?</text>
+<line x1="200" y1="200" x2="200" y2="228" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="265" y1="175" x2="340" y2="175" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="300" y="169" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">admin/lider</text>
+<rect x="339" y="161" width="82" height="28" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="339" cy="175" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="421" cy="175" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="380" y="179" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Permitido</text>
+<polygon points="200,220 260,245 200,270 140,245" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="200" y="249" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22d3ee">Owner do item?</text>
+<line x1="200" y1="270" x2="200" y2="298" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="265" y1="245" x2="340" y2="245" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="300" y="239" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">Sim</text>
+<rect x="339" y="231" width="82" height="28" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="339" cy="245" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="421" cy="245" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="380" y="249" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Permitido</text>
+<polygon points="200,290 260,315 200,340 140,315" fill="#1e2535" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="200" y="319" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22d3ee">Autorizado no projeto?</text>
+<line x1="265" y1="315" x2="340" y2="315" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="390" y="309" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">Sim (owners/allowed)</text>
+<rect x="449" y="301" width="82" height="28" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="449" cy="315" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="531" cy="315" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="490" y="319" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Permitido</text>
+<line x1="200" y1="340" x2="200" y2="368" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="159" y="368" width="82" height="28" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="159" cy="382" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="241" cy="382" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+<text x="200" y="386" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#ef4444">403 Proibido</text>
+<text x="700" y="18" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="normal" font-style="italic" fill="#94a3b8">Gerenciar Acessos do Projeto</text>
+<rect x="640" y="25" width="120" height="30" rx="6" fill="#1e2535" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="700" y="44" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#a78bfa">Gerenciar Acesso</text>
+<line x1="700" y1="55" x2="700" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<polygon points="700,80 760,105 700,130 640,105" fill="#1e2535" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="700" y="109" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#a78bfa">Papel global?</text>
+<line x1="700" y1="130" x2="700" y2="158" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="760" y1="105" x2="820" y2="105" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="828" y="99" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">admin/lider</text>
+<rect x="819" y="91" width="82" height="28" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="819" cy="105" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="901" cy="105" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="860" y="109" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Permitido</text>
+<polygon points="700,150 760,175 700,200 640,175" fill="#1e2535" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="700" y="179" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#a78bfa">Owner do projeto?</text>
+<line x1="760" y1="175" x2="820" y2="175" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-g)"/>
+<text x="838" y="169" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">Sim</text>
+<rect x="819" y="161" width="82" height="28" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="819" cy="175" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/><circle cx="901" cy="175" r="14" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="860" y="179" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Permitido</text>
+<line x1="700" y1="200" x2="700" y2="228" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="659" y="228" width="82" height="28" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="659" cy="242" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><circle cx="741" cy="242" r="14" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+<text x="700" y="246" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#ef4444">403 Proibido</text>
+<rect x="10" y="430" width="870" height="55" rx="6" fill="#13192a" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="20" y="453" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#64748b">Fontes de autoridade:</text>
+<text x="20" y="469" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#64748b">tracker_config.json (criptografado Fernet) — analysts[] e project_permissions{}   |   tracker_nome_data.json — owner_id e owner_email por item/projeto</text>
+</svg></div>
+</div>
+<div id="view-sync" class="view">
+  <div class="desc">Arquitetura multi-seed: cada analista tem seu arquivo JSON. <code>load_data()</code> ordena por <code>_modified_at</code> descendente — o mais recente ganha no dedup. Push e download protegidos por timestamp.</div>
+  <div class="wrap"><svg viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg"><defs>
+  <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22d3ee"/></marker>
+  <marker id="arr-g" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#22c55e"/></marker>
+  <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#ef4444"/></marker>
+  <marker id="arr-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+  <marker id="arr-m" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <polygon points="0 0,8 3,0 6" fill="#a78bfa"/></marker>
+</defs>
+<rect x="10" y="10" width="185" height="200" rx="8" fill="#13192a" stroke="#22d3ee" stroke-width="1.5" opacity="1"/>
+<text x="102" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22d3ee">kit/ — Arquivos locais</text>
+<rect x="210" y="10" width="185" height="170" rx="8" fill="#13192a" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="302" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#a78bfa">load_data() — Merge</text>
+<rect x="410" y="10" width="185" height="130" rx="8" fill="#13192a" stroke="#22c55e" stroke-width="1.5" opacity="1"/>
+<text x="502" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#22c55e">Cache Memória 15s</text>
+<rect x="10" y="230" width="185" height="200" rx="8" fill="#13192a" stroke="#f59e0b" stroke-width="1.5" opacity="1"/>
+<text x="102" y="244" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#f59e0b">OneDrive — pasta local</text>
+<rect x="210" y="230" width="185" height="200" rx="8" fill="#13192a" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="302" y="244" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#a78bfa">Merge ao carregar</text>
+<rect x="610" y="10" width="270" height="420" rx="8" fill="#13192a" stroke="#64748b" stroke-width="1.5" opacity="1"/>
+<text x="745" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="bold" font-style="normal" fill="#64748b">SharePoint Online</text>
+<rect x="20" y="30" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="47" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22d3ee">tracker_usuario_data.json</text>
+<text x="183" y="47" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">T3</text>
+<rect x="20" y="62" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="79" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_eduardo_data.json</text>
+<text x="183" y="79" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#94a3b8">T1</text>
+<rect x="20" y="94" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="111" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_amanda_data.json</text>
+<text x="183" y="111" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#94a3b8">T2</text>
+<rect x="20" y="126" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="143" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_barbara_data.json</text>
+<rect x="20" y="158" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="175" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22c55e">tracker_config.json</text>
+<rect x="220" y="30" width="165" height="50" rx="5" fill="#1e2535" stroke="#a78bfa" stroke-width="1.5" opacity="1"/>
+<text x="302" y="52" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#a78bfa">Ordena por _modified_at DESC</text>
+<text x="302" y="66" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#64748b">T3 → T2 → T1 → ...</text>
+<rect x="220" y="90" width="165" height="50" rx="5" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="302" y="112" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#e2e8f0">Dedup por ID</text>
+<text x="302" y="126" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#64748b">mais recente ganha</text>
+<rect x="420" y="30" width="165" height="80" rx="5" fill="#1e2535" stroke="#22c55e" stroke-width="1.5" opacity="1"/>
+<text x="502" y="65" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="bold" font-style="normal" fill="#22c55e">_data_cache</text>
+<text x="502" y="82" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#64748b">{ projects, items, users }</text>
+<rect x="20" y="250" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="267" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#f59e0b">tracker_usuario_data.json</text>
+<rect x="20" y="282" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="299" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_eduardo_data.json</text>
+<rect x="20" y="314" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="331" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_amanda_data.json</text>
+<rect x="20" y="346" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="363" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_barbara_data.json</text>
+<rect x="20" y="378" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="28" y="395" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22c55e">tracker_config.json</text>
+<rect x="620" y="30" width="250" height="380" rx="5" fill="#1e2535" stroke="#64748b" stroke-width="1.5" opacity="1"/>
+<text x="745" y="60" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="bold" font-style="normal" fill="#64748b">Pasta TRACKER/</text>
+<text x="745" y="78" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#64748b">Microsoft Graph API</text>
+<rect x="625" y="100" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="633" y="117" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_usuario_data.json</text>
+<text x="628" y="131" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="8" font-weight="normal" font-style="normal" fill="#64748b">OneDrive sync automático</text>
+<rect x="625" y="148" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="633" y="165" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_eduardo_data.json</text>
+<text x="628" y="179" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="8" font-weight="normal" font-style="normal" fill="#64748b">OneDrive sync automático</text>
+<rect x="625" y="196" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="633" y="213" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_amanda_data.json</text>
+<text x="628" y="227" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="8" font-weight="normal" font-style="normal" fill="#64748b">OneDrive sync automático</text>
+<rect x="625" y="244" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="633" y="261" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#94a3b8">tracker_barbara_data.json</text>
+<text x="628" y="275" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="8" font-weight="normal" font-style="normal" fill="#64748b">OneDrive sync automático</text>
+<rect x="625" y="292" width="160" height="26" rx="4" fill="#1e2535" stroke="#2a3347" stroke-width="1.5" opacity="1"/>
+<text x="633" y="309" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="10" font-weight="normal" font-style="normal" fill="#22c55e">tracker_config.json</text>
+<text x="628" y="323" text-anchor="start" font-family="Segoe UI,sans-serif" font-size="8" font-weight="normal" font-style="normal" fill="#64748b">OneDrive sync automático</text>
+<line x1="195" y1="70" x2="210" y2="65" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="395" y1="65" x2="410" y2="65" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 502 110 Q 502 140 195 180" stroke="#22c55e" stroke-width="1.5" fill="none" marker-end="url(#arr-g)"/>
+<text x="360" y="133" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22c55e">save_data()</text>
+<line x1="100" y1="225" x2="100" y2="225" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<line x1="100" y1="257" x2="100" y2="225" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<line x1="100" y1="289" x2="100" y2="225" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<line x1="100" y1="321" x2="100" y2="225" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<line x1="100" y1="353" x2="100" y2="225" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-y)"/>
+<text x="105" y="215" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#f59e0b">push</text>
+<line x1="25" y1="263" x2="25" y2="63" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="25" y1="295" x2="25" y2="95" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="25" y1="327" x2="25" y2="127" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="25" y1="359" x2="25" y2="159" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="25" y1="391" x2="25" y2="191" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="12" y="215" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#22d3ee">dl</text>
+<line x1="195" y1="330" x2="610" y2="220" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="402" y="270" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" font-weight="normal" font-style="normal" fill="#64748b">sync automático</text>
+<line x1="610" y1="240" x2="195" y2="350" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg></div>
+</div>
+
+<script>
+function show(v,btn){
+  document.querySelectorAll('.view').forEach(function(e){e.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('on');});
+  document.getElementById('view-'+v).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>

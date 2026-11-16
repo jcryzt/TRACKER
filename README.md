@@ -1,4 +1,24 @@
-# TRACKER v3
+# TRACKER v4.1
+
+## Estado atual e manutenção
+
+- Além dos projetos e demandas, a versão atual inclui diagramas UML, mapas de processos, ciclos de rotina e exportação PowerPoint com Node.js (`pptxgenjs`). Para exportar, instale Node.js e execute `npm ci` na pasta do projeto; mantenha `gerar_ppt.js`, `package.json`, `package-lock.json` e `node_modules` ao lado do aplicativo distribuído.
+- A fonte atual de papéis e permissões é **`config.json`**, em texto simples, no formato `usuarios`, com `papel`, `projetos_dono` e `projetos_acesso`. O arquivo `tracker_config.json` é legado. As referências a ele nas seções históricas abaixo descrevem o modelo anterior.
+- A criptografia do arquivo legado exige `TRACKER_CONFIG_PASSPHRASE`, definida no `config.py` local ou no ambiente. A chave não acompanha o código publicado. Para ler arquivos já existentes, mantenha a chave local usada anteriormente. Gravar sem chave falha explicitamente.
+- Um papel explícito de `membro` no `config.json` prevalece sobre papéis antigos dos arquivos de dados e dos seeds de login, inclusive no retorno de `/api/me`.
+- Alterações de diagramas, versões e mapas exigem propriedade do registro, acesso ao projeto ou papel global de líder/admin. Criar ou mover um registro para um projeto também exige acesso ao destino. IDs e proprietários são imutáveis nas edições.
+- Ciclos de rotina novos registram o criador como proprietário. Tarefas exigem acesso ao ciclo de destino. Registros legados sem proprietário ou projeto exigem líder/admin para manutenção. O modelo compartilhado de processo de rotina só pode ser alterado por líder/admin.
+- Exclusões persistem em **`_deleted`**, dentro dos arquivos JSON por analista. O merge combina esses registros de remoção para impedir que cópias antigas, inclusive offline, restaurem itens apagados. A exclusão de projetos, mapas e ciclos também suprime seus filhos. Para recriar um registro removido, use um novo ID.
+- Gravações JSON usam arquivo temporário e substituição atômica. Falhas geram erro na operação sem publicar dados não gravados no cache. As alterações HTTP são serializadas dentro de cada processo do Tracker para preservar requisições simultâneas.
+- Distribua esta versão para todos os analistas: versões anteriores não interpretam `_deleted`. A sincronização entre computadores continua dependendo do envio e download dos arquivos pelo OneDrive/SharePoint.
+
+Validação automatizada, sem usar a conta Microsoft ou o SharePoint reais:
+
+```powershell
+python -m pytest -q
+```
+
+Os testes utilizam diretórios temporários, autenticação simulada e arquivos de teste.
 
 Sistema de gerenciamento de projetos e demandas para equipes de análise, com integração ao Microsoft SharePoint via OneDrive e autenticação Microsoft (MSAL Device Code Flow).
 
@@ -12,10 +32,11 @@ O TRACKER é uma aplicação web single-page (Flask + HTML/CSS/JS vanilla) que p
 - Acompanhar um **Mapa estratégico** por projetos (quadro livre de cards)
 - Registrar e consultar o **Recebimento de Bases** com status por entrega
 - Controlar usuários com sistema de permissões em três níveis: `admin`, `lider`, `membro`
+- Definir **donos e usuários autorizados por projeto** com controle granular de acesso
 - Filtrar demandas por analista responsável com banner de contexto
 - Cadastrar **Contatos** (solicitantes e fontes de informação)
 - Sincronizar dados com o SharePoint via **OneDrive** (push/pull por analista)
-- Manter um registro criptografado de analistas e cargos (`tracker_config.json`)
+- Manter um registro de analistas, cargos e permissões por projeto (`config.json`)
 
 A autenticação é feita via **Microsoft Device Code Flow** (MSAL), sem necessidade de registrar um app próprio no Azure AD.
 
@@ -23,19 +44,50 @@ A autenticação é feita via **Microsoft Device Code Flow** (MSAL), sem necessi
 
 ## Arquitetura de Dados (Multi-Seed)
 
-Cada analista possui seu próprio arquivo de dados:
+Cada analista possui seu próprio arquivo de dados localizado em `kit/`:
 
 ```
-tracker_<nome>_data.json   ← dados locais de cada analista
-tracker_config.json        ← registro de analistas e cargos (criptografado com Fernet)
+kit/
+├── tracker_<nome>_data.json   ← dados locais de cada analista
+├── .sp_token_cache.bin        ← token MSAL criptografado (DPAPI)
+config.json                    ← usuários, papéis e permissões por projeto
+tracker_config.json            ← configuração criptografada legada
 ```
 
-O backend faz o merge de todos os `tracker_*_data.json` no carregamento, permitindo que cada analista visualize as demandas de todos. No entanto, **cada analista só pode modificar e fazer push do seu próprio arquivo**, exceto `admin` e `lider` que podem operar em todos.
+O backend faz o merge de todos os `tracker_*_data.json` no carregamento, ordenados por `_modified_at` descendente — o arquivo mais recente ganha no dedup por ID. Isso garante que edições de admins em itens de outros analistas sempre prevaleçam sobre versões antigas.
 
 Regras de sincronização com o SharePoint:
-- `membro` → só faz push do próprio arquivo; não pode sobrescrever arquivos de outros
-- `lider` e `admin` → podem fazer push de qualquer arquivo
+
 - Push é bloqueado se a versão no SharePoint for mais recente que a local (`_modified_at`)
+- Download não sobrescreve um arquivo local mais novo que o do SharePoint
+- `membro` → só faz push do próprio arquivo
+- `lider` e `admin` → podem fazer push de qualquer arquivo
+
+---
+
+## Permissões
+
+### Papéis globais
+
+| Papel | Editar próprios itens | Editar itens alheios | Push próprio arquivo | Push arquivos alheios |
+|---|---|---|---|---|
+| `membro` | ✅ | ❌ | ✅ | ❌ |
+| `lider` | ✅ | ✅ | ✅ | ✅ |
+| `admin` | ✅ | ✅ | ✅ | ✅ |
+
+### Permissões por projeto
+
+Cada projeto pode ter **donos** e **autorizados**, derivados dos campos `projetos_dono` e `projetos_acesso` de cada usuário no `config.json`.
+
+| Papel no projeto | Editar itens do projeto | Editar configuração do projeto | Gerenciar acessos |
+|---|---|---|---|
+| `owners[]` | ✅ | ✅ | ✅ |
+| `allowed[]` | ✅ | ❌ | ❌ |
+| Sem acesso (membro) | ❌ | ❌ | ❌ |
+
+Admins e líderes globais sempre têm acesso total, independente das permissões por projeto.
+
+A aba **🔐 Acessos** na interface permite que donos de projeto adicionem e removam usuários autorizados sem precisar de intervenção de admin.
 
 ---
 
@@ -52,8 +104,8 @@ Regras de sincronização com o SharePoint:
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/seu-usuario/tracker.git
-cd tracker
+git clone https://github.com/jcryzt/TRACKER.git
+cd TRACKER
 
 # 2. Crie o ambiente virtual
 python -m venv .venv
@@ -118,6 +170,7 @@ tracker/
 ├── config.py              # Configuração local (NÃO commitado)
 ├── config.example.py      # Template de configuração
 ├── requirements.txt       # Dependências Python
+├── tracker_uml.html       # Diagramas UML do sistema (SVG puro)
 ├── .gitignore
 ├── seeds/                 # Seeds legados (backup offline)
 │   └── .gitkeep
@@ -127,24 +180,17 @@ tracker/
     └── auth.html          # Tela de autenticação Device Code
 ```
 
-Arquivos criados em tempo de execução (ignorados pelo Git):
+Arquivos e pastas criados em tempo de execução (ignorados pelo Git):
+
 ```
-tracker_<nome>_data.json   # dados por analista
-tracker_config.json        # registro de analistas (criptografado)
-ms_config.json             # config do cliente AAD
-sp_config.json             # config do OneDrive local
-.sp_token_cache.bin        # cache do token MSAL (DPAPI)
+kit/
+├── tracker_<nome>_data.json   # dados por analista
+└── .sp_token_cache.bin        # cache do token MSAL (DPAPI)
+config.json                    # usuários e permissões atuais (texto simples)
+tracker_config.json            # configuração criptografada legada
+ms_config.json                 # config do cliente AAD
+sp_config.json                 # config do OneDrive local
 ```
-
----
-
-## Permissões
-
-| Papel | Editar próprios itens | Editar itens alheios | Push próprio arquivo | Push arquivos alheios |
-|---|---|---|---|---|
-| `membro` | ✅ | ❌ | ✅ | ❌ |
-| `lider` | ✅ | ✅ | ✅ | ✅ |
-| `admin` | ✅ | ✅ | ✅ | ✅ |
 
 ---
 
@@ -152,18 +198,19 @@ sp_config.json             # config do OneDrive local
 
 O TRACKER usa o OneDrive local como canal de sincronização:
 
-- **Download** (`↓ Baixar do SP`): copia todos os `tracker_*_data.json` e `tracker_config.json` da pasta OneDrive para o diretório local do app
-- **Upload** (`↑ Enviar ao SP`): copia o(s) arquivo(s) do diretório local para a pasta OneDrive; o OneDrive sincroniza com o SharePoint automaticamente
+- **Download** (`↓ Baixar do SP`): copia os `tracker_*_data.json` para `kit/` e atualiza o `config.json` na raiz. Preserva arquivos locais mais novos e registros locais de remoção.
+- **Upload** (`↑ Enviar ao SP`): copia os arquivos de `kit/` para a pasta OneDrive; o OneDrive sincroniza com o SharePoint automaticamente. Bloqueado se o SP tiver versão mais recente.
+- **💾 Salvar local**: grava o estado atual em `kit/` sem subir ao SharePoint — útil para salvar antes de tentar o push.
 - A versão mais recente sempre vence (campo `_modified_at` em ISO 8601 UTC)
 
 ---
 
 ## Segurança
 
-- O token de acesso Microsoft é armazenado em `.sp_token_cache.bin`, criptografado com **DPAPI** (vinculado ao usuário e máquina Windows)
-- `tracker_config.json` é criptografado com **Fernet** (AES-128 + HMAC-SHA256, derivação de chave via PBKDF2)
+- O token de acesso Microsoft é armazenado em `kit/.sp_token_cache.bin`, criptografado com **DPAPI** (vinculado ao usuário e máquina Windows)
+- `config.json` armazena os papéis e permissões atuais em texto simples; restrinja a edição da pasta compartilhada aos responsáveis pela administração. O `tracker_config.json` legado usa Fernet.
 - Nenhuma credencial é armazenada em texto plano
-- `config.py`, `tracker_*_data.json`, `tracker_config.json` e `.sp_token_cache.bin` estão no `.gitignore`
+- `config.py`, `config.json`, `kit/`, `tracker_*_data.json`, `tracker_config.json` e `.sp_token_cache.bin` estão no `.gitignore`
 
 ---
 
@@ -175,8 +222,44 @@ O TRACKER usa o OneDrive local como canal de sincronização:
 | `flask-limiter` | Rate limiting |
 | `msal` | Autenticação Microsoft (Device Code Flow) |
 | `requests` | Microsoft Graph API |
-| `python-pptx` | Geração de apresentações PowerPoint |
+| Node.js + `pptxgenjs` | Geração de apresentações PowerPoint (`npm ci`) |
 | `cryptography` | Criptografia Fernet para `tracker_config.json` |
 
 ---
 
+## Changelog
+
+### v3.1
+- Permissões por projeto: `owners[]` e `allowed[]` por projeto no `tracker_config.json`
+- Aba **🔐 Acessos** para gerenciar donos e autorizados por projeto
+- Pasta `kit/` para seeds e token de login (criada automaticamente)
+- Botão **💾 Salvar local** para salvar sem subir ao SharePoint
+- Botões **🔓 Deslogar** (apaga token) e **⏻ Desligar** (encerra servidor) separados
+- Fix: download não sobrescreve arquivo local mais novo
+- Fix: merge por `_modified_at` garante que edições de admin prevaleçam
+- Fix: `tracker_config.json` como fonte de autoridade de papéis (evita conflito de merge)
+- Diagrama UML completo em `tracker_uml.html` (SVG puro, 5 abas)
+
+### v3.0
+- Reescrita completa com autenticação MSAL Device Code Flow
+- Arquitetura multi-seed: arquivo JSON por analista
+- Sincronização bidirecional via OneDrive/SharePoint
+- Token MSAL criptografado com DPAPI
+- `tracker_config.json` criptografado com Fernet
+- Sistema de papéis: `admin`, `lider`, `membro`
+- Suporte a PyInstaller para gerar `.exe`
+
+### v2.0
+- Aba Recebimento de Bases
+- Comparador de Seeds (changelog automático)
+- Ordenação manual no Kanban
+- Auto-save de posições no Fluxograma
+- Busca global em tempo real
+- Data de prazo + alerta de atraso
+- Estimativa de esforço (XS–XL)
+
+### v1.3
+- Campo sprint/semana
+- Subtarefas (parent_id)
+- Prioridade P1/P2/P3
+- Objetivo e link no projeto

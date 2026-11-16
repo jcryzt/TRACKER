@@ -2,8 +2,14 @@
 config.py
 ms_config.json
 sp_config.json
+config.json
+node_modules/
+.pytest_cache/
 
-# ── Dados locais (seeds e snapshots por analista) ─────────────────────────────
+# ── Pasta kit (seeds baixados + token de login) ───────────────────────────────
+kit/
+
+# ── Dados locais legados (raiz) ───────────────────────────────────────────────
 tracker_data.json
 tracker_*_data.json
 tracker_config.json
