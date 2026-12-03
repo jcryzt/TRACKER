@@ -23,9 +23,18 @@ def _saved(name, ask=None):
     return value
 
 
+def _email():
+    path = DATA / 'usuario.txt'
+    email = path.read_text(encoding='utf-8-sig').strip().lower() if path.exists() else ''
+    while '@' not in email:
+        email = input('Seu email: ').strip().lower()
+    path.write_text(email, encoding='utf-8')
+    return email
+
+
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
-    email = _saved('usuario.txt', lambda: input('Seu email: ').strip().lower())
+    email = _email()
     os.environ.update({
         'TRACKER_DEV_LOGIN': '1', 'TRACKER_DEV_EMAIL': email, 'TRACKER_ADMIN_EMAIL': email,
         'TRACKER_HOST': '127.0.0.1', 'TRACKER_PORT': PORT, 'TRACKER_COOKIE_SECURE': '0',

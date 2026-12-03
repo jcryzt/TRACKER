@@ -19,10 +19,12 @@ def create_app(config=None):
     if not app.config['SECRET_KEY'] or len(app.config['SECRET_KEY']) < 32:
         raise RuntimeError('Configure TRACKER_SECRET_KEY with at least 32 random characters')
     if app.config.get('DEV_LOGIN'):
-        aad = [k for k in ('AAD_CLIENT_ID', 'AAD_CLIENT_SECRET', 'AAD_TENANT_ID') if app.config.get(k)]
-        if app.config['HOST'] not in ('127.0.0.1', 'localhost') or aad or not app.config.get('DEV_EMAIL'):
-            raise RuntimeError('O modo de teste local exige TRACKER_HOST=127.0.0.1, TRACKER_DEV_EMAIL '
-                               'e nenhum login Microsoft configurado')
+        if app.config['HOST'] not in ('127.0.0.1', 'localhost'):
+            raise RuntimeError('Modo de teste local: TRACKER_HOST precisa ser 127.0.0.1')
+        if any(app.config.get(k) for k in ('AAD_CLIENT_ID', 'AAD_CLIENT_SECRET', 'AAD_TENANT_ID')):
+            raise RuntimeError('Modo de teste local: remova o login Microsoft (TRACKER_CLIENT_*) do ambiente')
+        if '@' not in app.config.get('DEV_EMAIL', ''):
+            raise RuntimeError('Modo de teste local: informe um email valido em TRACKER_DEV_EMAIL')
     path = Path(app.config['DATABASE']).resolve()
     if not app.testing and (str(path).startswith('\\\\') or any(p.lower().startswith('onedrive') for p in path.parts)):
         raise RuntimeError('Keep the central database on the server local disk, outside OneDrive/network shares')
