@@ -372,3 +372,57 @@ nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 12px;di
 .cal-tag:hover{background:var(--hover2)}
 .cal-tag-compact{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:900px){.cal-grid{grid-template-columns:minmax(0,.45fr) repeat(5,minmax(0,1fr)) minmax(0,.45fr)}.cal-tag{font-size:11px!important;padding:1px 4px;border-left-width:2px}}
+
+/* ── Liquid glass (tema claro) ──────────────────────────────────────────────
+   Fundo em gradiente azul e superfícies translúcidas com desfoque, brilho na
+   borda superior e sombra azulada. O tema escuro não usa este bloco. */
+[data-theme=light]{
+  --bg:rgba(255,255,255,.22);--side:rgba(255,255,255,.38);--bg2:rgba(255,255,255,.42);--bg3:rgba(255,255,255,.72);--flyout:rgba(255,255,255,.82);
+  --border:rgba(255,255,255,.75);--border2:rgba(120,150,190,.35);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.35);
+  --glass-shadow:0 8px 32px rgba(31,64,128,.10),0 1px 3px rgba(31,64,128,.08);
+  --shadow4:var(--glass-edge),0 2px 8px rgba(31,64,128,.10);
+  --shadow16:var(--glass-edge),0 10px 28px rgba(31,64,128,.16);
+  --shadow64:var(--glass-edge),0 30px 70px rgba(31,64,128,.22);
+}
+html[data-theme=light]{
+  background:
+    radial-gradient(1100px 650px at 0% -10%,#bcd8ff 0%,transparent 60%),
+    radial-gradient(900px 600px at 100% 0%,#dcd3ff 0%,transparent 55%),
+    radial-gradient(1000px 700px at 85% 100%,#b9ecff 0%,transparent 60%),
+    radial-gradient(800px 600px at 10% 100%,#d6e6ff 0%,transparent 60%),
+    linear-gradient(160deg,#e8f1fd 0%,#eef3fd 50%,#e9f6fd 100%);
+  background-attachment:fixed;min-height:100%;
+}
+[data-theme=light] body{background:transparent}
+[data-theme=light] nav,
+[data-theme=light] .sidebar,
+[data-theme=light] .kol,
+[data-theme=light] .colcol,
+[data-theme=light] .cal-panel,
+[data-theme=light] .chip,
+[data-theme=light] .proj-info-bar,
+[data-theme=light] .mapa-grid-w,
+[data-theme=light] .modal,
+[data-theme=light] .proj-dd,
+[data-theme=light] .user-menu,
+[data-theme=light] .mapa-hide-dd,
+[data-theme=light] .login-card{
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border-color:rgba(255,255,255,.75);box-shadow:var(--glass-edge),var(--glass-shadow);
+}
+[data-theme=light] nav{background:rgba(255,255,255,.45);border-bottom-color:rgba(255,255,255,.7)}
+[data-theme=light] .sidebar{border-right-color:rgba(255,255,255,.7)}
+[data-theme=light] .kol,[data-theme=light] .colcol{border-radius:14px}
+[data-theme=light] .card,[data-theme=light] .colcard,[data-theme=light] .mc,[data-theme=light] .seed-row{
+  background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);box-shadow:var(--glass-edge),0 2px 8px rgba(31,64,128,.08);border-radius:10px;
+}
+[data-theme=light] .card:hover,[data-theme=light] .colcard:hover,[data-theme=light] .mc:hover{background:rgba(255,255,255,.88);box-shadow:var(--glass-edge),0 8px 22px rgba(31,64,128,.16)}
+[data-theme=light] .mapa-grid-w{background-color:rgba(255,255,255,.3);border-radius:14px}
+[data-theme=light] .modal{border-radius:14px}
+[data-theme=light] .modal-btns{background:rgba(255,255,255,.4);border-top-color:rgba(255,255,255,.7);border-radius:0 0 14px 14px}
+[data-theme=light] .ov{background:rgba(30,60,110,.18)}
+[data-theme=light] .btn-n,[data-theme=light] .btn-ok{background:linear-gradient(180deg,#2b7fd8 0%,#005fb8 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,95,184,.3)}
+[data-theme=light] .btn-s,[data-theme=light] .btn-cancel,[data-theme=light] .kf-sel,[data-theme=light] .search-inp{background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+[data-theme=light] .search-inp:focus{background:rgba(255,255,255,.85)}
+[data-theme=light] .cal-grid{background:rgba(150,175,210,.35)!important;--bg2:rgba(255,255,255,.8);--bg:rgba(236,242,251,.75);--bg3:#ffffff;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
