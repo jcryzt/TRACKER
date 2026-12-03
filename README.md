@@ -1,265 +1,98 @@
-# TRACKER v4.1
+# Tracker - servidor local
 
-## Estado atual e manutenção
+Aplicacao Flask para projetos, demandas, diagramas, mapas, contatos, calendario e rotinas. Uma unica maquina hospeda o sistema e o SQLite; a equipe acessa pelo navegador. Nao ha instalacao nos computadores dos usuarios nem sincronizacao de JSON por analista.
 
-- Além dos projetos e demandas, a versão atual inclui diagramas UML, mapas de processos, ciclos de rotina e exportação PowerPoint com Node.js (`pptxgenjs`). Para exportar, instale Node.js e execute `npm ci` na pasta do projeto; mantenha `gerar_ppt.js`, `package.json`, `package-lock.json` e `node_modules` ao lado do aplicativo distribuído.
-- A fonte atual de papéis e permissões é **`config.json`**, em texto simples, no formato `usuarios`, com `papel`, `projetos_dono` e `projetos_acesso`. O arquivo `tracker_config.json` é legado. As referências a ele nas seções históricas abaixo descrevem o modelo anterior.
-- A criptografia do arquivo legado exige `TRACKER_CONFIG_PASSPHRASE`, definida no `config.py` local ou no ambiente. A chave não acompanha o código publicado. Para ler arquivos já existentes, mantenha a chave local usada anteriormente. Gravar sem chave falha explicitamente.
-- Um papel explícito de `membro` no `config.json` prevalece sobre papéis antigos dos arquivos de dados e dos seeds de login, inclusive no retorno de `/api/me`.
-- Alterações de diagramas, versões e mapas exigem propriedade do registro, acesso ao projeto ou papel global de líder/admin. Criar ou mover um registro para um projeto também exige acesso ao destino. IDs e proprietários são imutáveis nas edições.
-- Ciclos de rotina novos registram o criador como proprietário. Tarefas exigem acesso ao ciclo de destino. Registros legados sem proprietário ou projeto exigem líder/admin para manutenção. O modelo compartilhado de processo de rotina só pode ser alterado por líder/admin.
-- Exclusões persistem em **`_deleted`**, dentro dos arquivos JSON por analista. O merge combina esses registros de remoção para impedir que cópias antigas, inclusive offline, restaurem itens apagados. A exclusão de projetos, mapas e ciclos também suprime seus filhos. Para recriar um registro removido, use um novo ID.
-- Gravações JSON usam arquivo temporário e substituição atômica. Falhas geram erro na operação sem publicar dados não gravados no cache. As alterações HTTP são serializadas dentro de cada processo do Tracker para preservar requisições simultâneas.
-- Distribua esta versão para todos os analistas: versões anteriores não interpretam `_deleted`. A sincronização entre computadores continua dependendo do envio e download dos arquivos pelo OneDrive/SharePoint.
+## Estrutura
 
-Validação automatizada, sem usar a conta Microsoft ou o SharePoint reais:
+- `app.py`: cria a aplicacao e controla as transacoes HTTP.
+- `routes.py`: endpoints usados pela interface.
+- `services.py`: regras de negocio, papeis e permissoes.
+- `database.py`: persistencia SQLite e backup consistente.
+- `auth.py`: login Microsoft e sessoes individuais por navegador.
+- `settings.py`: configuracao do servidor.
+- `migration.py`: importacao explicita dos JSON antigos.
+- `serve.py`: servidor de producao Waitress.
+- `templates/` e `static/`: HTML, CSS e JavaScript; Chart.js 4.4.1 e sua licenca estao incluidos localmente.
+- `tests/`: testes sem acesso a contas ou dados reais.
+
+## Preparar o servidor
+
+Use Python 3.10 ou superior. Para exportar PowerPoint, instale tambem Node.js.
 
 ```powershell
-python -m pytest -q
-```
-
-Os testes utilizam diretórios temporários, autenticação simulada e arquivos de teste.
-
-Sistema de gerenciamento de projetos e demandas para equipes de análise, com integração ao Microsoft SharePoint via OneDrive e autenticação Microsoft (MSAL Device Code Flow).
-
----
-
-## Visão Geral
-
-O TRACKER é uma aplicação web single-page (Flask + HTML/CSS/JS vanilla) que permite:
-
-- Gerenciar projetos e demandas em visões **Kanban**, **Colunas** e **Fluxograma**
-- Acompanhar um **Mapa estratégico** por projetos (quadro livre de cards)
-- Registrar e consultar o **Recebimento de Bases** com status por entrega
-- Controlar usuários com sistema de permissões em três níveis: `admin`, `lider`, `membro`
-- Definir **donos e usuários autorizados por projeto** com controle granular de acesso
-- Filtrar demandas por analista responsável com banner de contexto
-- Cadastrar **Contatos** (solicitantes e fontes de informação)
-- Sincronizar dados com o SharePoint via **OneDrive** (push/pull por analista)
-- Manter um registro de analistas, cargos e permissões por projeto (`config.json`)
-
-A autenticação é feita via **Microsoft Device Code Flow** (MSAL), sem necessidade de registrar um app próprio no Azure AD.
-
----
-
-## Arquitetura de Dados (Multi-Seed)
-
-Cada analista possui seu próprio arquivo de dados localizado em `kit/`:
-
-```
-kit/
-├── tracker_<nome>_data.json   ← dados locais de cada analista
-├── .sp_token_cache.bin        ← token MSAL criptografado (DPAPI)
-config.json                    ← usuários, papéis e permissões por projeto
-tracker_config.json            ← configuração criptografada legada
-```
-
-O backend faz o merge de todos os `tracker_*_data.json` no carregamento, ordenados por `_modified_at` descendente — o arquivo mais recente ganha no dedup por ID. Isso garante que edições de admins em itens de outros analistas sempre prevaleçam sobre versões antigas.
-
-Regras de sincronização com o SharePoint:
-
-- Push é bloqueado se a versão no SharePoint for mais recente que a local (`_modified_at`)
-- Download não sobrescreve um arquivo local mais novo que o do SharePoint
-- `membro` → só faz push do próprio arquivo
-- `lider` e `admin` → podem fazer push de qualquer arquivo
-
----
-
-## Permissões
-
-### Papéis globais
-
-| Papel | Editar próprios itens | Editar itens alheios | Push próprio arquivo | Push arquivos alheios |
-|---|---|---|---|---|
-| `membro` | ✅ | ❌ | ✅ | ❌ |
-| `lider` | ✅ | ✅ | ✅ | ✅ |
-| `admin` | ✅ | ✅ | ✅ | ✅ |
-
-### Permissões por projeto
-
-Cada projeto pode ter **donos** e **autorizados**, derivados dos campos `projetos_dono` e `projetos_acesso` de cada usuário no `config.json`.
-
-| Papel no projeto | Editar itens do projeto | Editar configuração do projeto | Gerenciar acessos |
-|---|---|---|---|
-| `owners[]` | ✅ | ✅ | ✅ |
-| `allowed[]` | ✅ | ❌ | ❌ |
-| Sem acesso (membro) | ❌ | ❌ | ❌ |
-
-Admins e líderes globais sempre têm acesso total, independente das permissões por projeto.
-
-A aba **🔐 Acessos** na interface permite que donos de projeto adicionem e removam usuários autorizados sem precisar de intervenção de admin.
-
----
-
-## Pré-requisitos
-
-- Python 3.10+
-- Conta Microsoft com acesso ao SharePoint da organização
-- OneDrive instalado e sincronizado com a pasta do TRACKER
-- Windows (o armazenamento seguro do token usa DPAPI — Windows Data Protection API)
-
----
-
-## Instalação
-
-```bash
-# 1. Clone o repositório
-git clone https://github.com/jcryzt/TRACKER.git
-cd TRACKER
-
-# 2. Crie o ambiente virtual
 python -m venv .venv
-.venv\Scripts\activate
-
-# 3. Instale as dependências
-pip install -r requirements.txt
-
-# 4. Configure
-cp config.example.py config.py
-# Edite config.py com os valores do seu ambiente
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm ci
+Copy-Item .env.example .env
 ```
 
----
+Preencha o `.env` somente na maquina servidora:
 
-## Configuração
-
-Edite `config.py` (criado a partir de `config.example.py`):
-
-| Variável | Descrição |
+| Variavel | Finalidade |
 |---|---|
-| `AAD_CLIENT_ID` | Client ID do app Azure AD (use o público do Office 365 ou registre o seu) |
-| `AAD_AUTHORITY` | URL de autoridade (`common` para multi-tenant) |
-| `SCOPES` | Escopos Microsoft Graph |
-| `SP_HOST` | Domínio SharePoint (ex: `contoso.sharepoint.com`) |
-| `SP_SITE` | Nome do site SharePoint |
-| `SP_FOLDER` | Caminho da pasta raiz no SharePoint |
-| `ONEDRIVE_PATH` | Caminho local da pasta sincronizada pelo OneDrive |
-| `PORT` | Porta local do servidor (padrão: `5000`) |
-| `HOST` | Host do servidor (padrão: `127.0.0.1`) |
+| `TRACKER_SECRET_KEY` | Chave aleatoria permanente para assinar cookies; gere com `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `TRACKER_DATA_DIR` | Pasta do disco local onde ficam banco e exportacoes; fora do OneDrive, compartilhamentos e repositorio |
+| `TRACKER_CLIENT_ID`, `TRACKER_CLIENT_SECRET`, `TRACKER_TENANT_ID` | Aplicativo Web Microsoft Entra registrado no tenant da empresa |
+| `TRACKER_REDIRECT_URI` | URL HTTPS do servidor terminando em `/auth/callback`, cadastrada exatamente no Entra |
+| `TRACKER_ADMIN_EMAIL` | Conta que recebe o primeiro acesso administrativo quando ainda nao tem cadastro de permissoes |
+| `TRACKER_HOST`, `TRACKER_PORT` | Endereco de escuta do Waitress; padrao `127.0.0.1:5000` |
+| `TRACKER_COOKIE_SECURE` | `1` em producao HTTPS; `0` apenas para verificacao local por HTTP |
 
-> `config.py` está no `.gitignore` e **nunca deve ser commitado**.
+O arquivo usa linhas literais `CHAVE=valor`; aspas externas sao opcionais. Nao executa comandos nem expande variaveis. Variaveis ja definidas no processo prevalecem sobre o `.env`.
 
-Além do `config.py`, o app cria automaticamente dois arquivos no diretório de execução, que também **não devem ser commitados**:
+O login compartilhado por Device Code foi substituido pelo fluxo de autorizacao Web: cada navegador entra na propria conta. Cadastre um aplicativo Web no Microsoft Entra, de tenant unico, com a URL de retorno do servidor, e forneca a credencial apenas no `.env`. O codigo nao reutiliza tokens do computador antigo. Nao e necessario acesso ao SharePoint para persistir projetos.
 
-- `ms_config.json` — client ID personalizado (opcional)
-- `sp_config.json` — caminho local do OneDrive configurado via interface
+## Executar na rede local
 
----
-
-## Uso
-
-```bash
-.venv\Scripts\activate
-python app.py
+```powershell
+.\.venv\Scripts\python.exe serve.py
 ```
 
-O navegador abre automaticamente. No primeiro acesso, o sistema inicia o **Device Code Flow**:
+Use o HTTPS da infraestrutura interna (IIS, Caddy ou outro proxy corporativo) encaminhando para o Waitress. A URL de retorno e configurada explicitamente e nao depende de cabecalhos enviados pelo navegador. Se o proxy estiver em outra maquina, ajuste `TRACKER_HOST` e a regra de acesso de acordo com a rede interna. O codigo nao instala servicos, altera firewall ou configura certificados automaticamente.
 
-1. Um código é exibido na tela
-2. Acesse [microsoft.com/devicelogin](https://microsoft.com/devicelogin)
-3. Digite o código e faça login com sua conta Microsoft
-4. O sistema autentica e carrega os dados do SharePoint
+O processo deve permanecer em execucao na maquina servidora. Para operacao permanente, configure o gerenciador de servicos utilizado pela empresa. O endpoint `/health` confirma que a aplicacao responde e consegue abrir o banco.
 
----
+O SQLite fica exclusivamente no disco do servidor. Os navegadores nunca abrem o arquivo do banco. Transacoes `BEGIN IMMEDIATE` protegem cada operacao de leitura/alteracao/gravacao, inclusive quando existem duas instancias na mesma maquina. O sistema suporta varios usuarios, mas apenas um escritor por vez; nao e uma arquitetura de servidores distribuidos.
 
-## Estrutura do Projeto
+## Migrar os arquivos existentes
 
-```
-tracker/
-├── app.py                 # Backend Flask — rotas, auth, lógica, SharePoint
-├── config.py              # Configuração local (NÃO commitado)
-├── config.example.py      # Template de configuração
-├── requirements.txt       # Dependências Python
-├── tracker_uml.html       # Diagramas UML do sistema (SVG puro)
-├── .gitignore
-├── seeds/                 # Seeds legados (backup offline)
-│   └── .gitkeep
-├── static/                # Ativos estáticos (CSS, JS, ícones)
-└── templates/
-    ├── index.html         # SPA principal
-    └── auth.html          # Tela de autenticação Device Code
+Antes da troca, pare a versao antiga e preserve uma copia dos JSON e das configuracoes. No servidor novo, configure a pasta de dados e a chave de sessao. Importe antes de permitir o primeiro login; o destino deve estar vazio.
+
+```powershell
+# Simular: apenas leitura, sem importar nem alterar os arquivos originais
+.\.venv\Scripts\python.exe -m flask --app app:create_app import-json --source "_legado"
+
+# Aplicar no banco novo somente apos conferir os totais
+.\.venv\Scripts\python.exe -m flask --app app:create_app import-json --source "_legado" --apply
 ```
 
-Arquivos e pastas criados em tempo de execução (ignorados pelo Git):
+Os dados do Tracker antigo (`kit/`, `seeds/`, `config.json` e `tracker_*_data.json`) ficam na pasta `_legado`, fora do Git. A importacao combina os arquivos por `_modified_at`, prioriza `kit/` sobre arquivos de mesmo nome na raiz e respeita `_deleted`, inclusive exclusoes de filhos de projetos, mapas e ciclos. Tambem importa usuarios dos seeds `USR_`, snapshots legados e os papeis/permissoes de `config.json`. Tokens, `config.py`, chaves e caminhos do SharePoint nao sao importados. Configuracoes criptografadas antigas (`tracker_config.json`) nao sao fonte de permissao neste modelo; confira se os acessos estao no `config.json` antes da migracao.
 
+Sem `--apply`, nada e importado. Com `--apply`, todas as alteracoes acontecem numa unica transacao e uma segunda importacao e recusada. O programa nao faz migracao automatica ao iniciar. Os dados reais desta maquina nao foram migrados pela refatoracao.
+
+## Usuarios, snapshots e recuperacao
+
+Os papeis e acessos ficam no banco. Administradores podem alterar papeis; donos de projeto gerenciam os acessos de seus projetos. Nenhuma alteracao pode remover o ultimo administrador. O rebaixamento de um usuario vale na proxima requisicao. Sessoes de navegadores diferentes nao compartilham identidade ou logout. Cookies carregam apenas um identificador aleatorio; o estado da sessao fica no servidor, tem expiracao e as escritas exigem token CSRF.
+
+Os snapshots da interface preservam o estado dos quadros no banco. Restaurar um snapshot cria uma copia automatica do estado anterior e preserva usuarios e permissoes atuais. Snapshots nao substituem um backup externo do banco.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app:create_app backup-db --output "CAMINHO_DE_UM_NOVO_BACKUP.sqlite3"
 ```
-kit/
-├── tracker_<nome>_data.json   # dados por analista
-└── .sp_token_cache.bin        # cache do token MSAL (DPAPI)
-config.json                    # usuários e permissões atuais (texto simples)
-tracker_config.json            # configuração criptografada legada
-ms_config.json                 # config do cliente AAD
-sp_config.json                 # config do OneDrive local
+
+O comando usa a API de backup do SQLite e recusa sobrescrever um arquivo existente. Para recuperar uma falha completa, pare o servidor, preserve o banco atual e seus arquivos auxiliares, restaure um backup consistente na pasta de dados e reinicie. Preserve tambem o `.env` em local seguro. Exportacoes PowerPoint ficam em `exports/` e devem ser copiadas separadamente se precisarem ser preservadas. Copie apenas backups concluidos para o OneDrive; nunca coloque o banco ativo la.
+
+O backup pode conter dados pessoais. `.env`, bancos, tokens, exportacoes e JSON de analistas devem permanecer fora do Git.
+
+## Validar e distribuir
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+node --check static/tracker.js
+build.bat
 ```
 
----
+`build.bat` monta `dist/tracker-server.zip` com os fontes necessarios. O pacote nao inclui `.env`, banco, tokens ou dados dos usuarios. Instale as dependencias no servidor e configure o `.env` localmente. Os usuarios precisam apenas do navegador. As configuracoes locais antigas foram preservadas para permitir retorno a versao anterior, mas o servidor novo usa `.env`.
 
-## Sincronização com SharePoint
-
-O TRACKER usa o OneDrive local como canal de sincronização:
-
-- **Download** (`↓ Baixar do SP`): copia os `tracker_*_data.json` para `kit/` e atualiza o `config.json` na raiz. Preserva arquivos locais mais novos e registros locais de remoção.
-- **Upload** (`↑ Enviar ao SP`): copia os arquivos de `kit/` para a pasta OneDrive; o OneDrive sincroniza com o SharePoint automaticamente. Bloqueado se o SP tiver versão mais recente.
-- **💾 Salvar local**: grava o estado atual em `kit/` sem subir ao SharePoint — útil para salvar antes de tentar o push.
-- A versão mais recente sempre vence (campo `_modified_at` em ISO 8601 UTC)
-
----
-
-## Segurança
-
-- O token de acesso Microsoft é armazenado em `kit/.sp_token_cache.bin`, criptografado com **DPAPI** (vinculado ao usuário e máquina Windows)
-- `config.json` armazena os papéis e permissões atuais em texto simples; restrinja a edição da pasta compartilhada aos responsáveis pela administração. O `tracker_config.json` legado usa Fernet.
-- Nenhuma credencial é armazenada em texto plano
-- `config.py`, `config.json`, `kit/`, `tracker_*_data.json`, `tracker_config.json` e `.sp_token_cache.bin` estão no `.gitignore`
-
----
-
-## Dependências
-
-| Pacote | Uso |
-|---|---|
-| `flask` | Framework web |
-| `flask-limiter` | Rate limiting |
-| `msal` | Autenticação Microsoft (Device Code Flow) |
-| `requests` | Microsoft Graph API |
-| Node.js + `pptxgenjs` | Geração de apresentações PowerPoint (`npm ci`) |
-| `cryptography` | Criptografia Fernet para `tracker_config.json` |
-
----
-
-## Changelog
-
-### v3.1
-- Permissões por projeto: `owners[]` e `allowed[]` por projeto no `tracker_config.json`
-- Aba **🔐 Acessos** para gerenciar donos e autorizados por projeto
-- Pasta `kit/` para seeds e token de login (criada automaticamente)
-- Botão **💾 Salvar local** para salvar sem subir ao SharePoint
-- Botões **🔓 Deslogar** (apaga token) e **⏻ Desligar** (encerra servidor) separados
-- Fix: download não sobrescreve arquivo local mais novo
-- Fix: merge por `_modified_at` garante que edições de admin prevaleçam
-- Fix: `tracker_config.json` como fonte de autoridade de papéis (evita conflito de merge)
-- Diagrama UML completo em `tracker_uml.html` (SVG puro, 5 abas)
-
-### v3.0
-- Reescrita completa com autenticação MSAL Device Code Flow
-- Arquitetura multi-seed: arquivo JSON por analista
-- Sincronização bidirecional via OneDrive/SharePoint
-- Token MSAL criptografado com DPAPI
-- `tracker_config.json` criptografado com Fernet
-- Sistema de papéis: `admin`, `lider`, `membro`
-- Suporte a PyInstaller para gerar `.exe`
-
-### v2.0
-- Aba Recebimento de Bases
-- Comparador de Seeds (changelog automático)
-- Ordenação manual no Kanban
-- Auto-save de posições no Fluxograma
-- Busca global em tempo real
-- Data de prazo + alerta de atraso
-- Estimativa de esforço (XS–XL)
-
-### v1.3
-- Campo sprint/semana
-- Subtarefas (parent_id)
-- Prioridade P1/P2/P3
-- Objetivo e link no projeto
+Referencias oficiais: [Flask com Waitress](https://flask.palletsprojects.com/en/stable/deploying/waitress/), [login Web com MSAL](https://learn.microsoft.com/en-us/entra/msal/python/getting-started/acquiring-tokens), [SQLite WAL e disco local](https://www.sqlite.org/wal.html).

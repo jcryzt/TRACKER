@@ -1,119 +1,107 @@
-"""
-test_merge.py — Testes de lógica de merge multi-seed.
-
-Cobre:
-  - load_data(): merge de múltiplos tracker_*_data.json
-  - Dedup por ID com vitória do arquivo mais recente (_modified_at DESC)
-  - Combinação de itens e projetos de fontes distintas
-  - Estrutura padrão quando não há arquivos
-"""
+"""The legacy merge is only used during explicit, offline migration."""
+import json
 
 import pytest
-import app as tracker_app
-from tests.conftest import ADMIN, OTHER, make_data, _ts
+import database
+from migration import merge_json, import_json
+from tests.conftest import make_data, make_config, MEMBRO
 
 
-class TestLoadDataMerge:
-    """Garante o comportamento correto do merge multi-seed."""
+def replica(folder, filename, payload):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / filename).write_text(json.dumps(payload), encoding='utf-8')
 
-    def test_arquivo_mais_recente_vence_conflito(self, ctx):
-        """Quando dois arquivos têm o mesmo item, o mais recente (_modified_at) vence."""
-        item_velho = {"id": "item-1", "title": "Versão Velha",  "project_id": "p1", "owner_id": OTHER["id"]}
-        item_novo  = {"id": "item-1", "title": "Versão Nova",   "project_id": "p1", "owner_id": ADMIN["id"]}
 
-        # Arquivo mais antigo (1 hora atrás)
-        ctx.write_data(
-            make_data(items=[item_velho], ts_offset=-3600),
-            "tracker_old_data.json",
-        )
-        # Arquivo mais recente (agora)
-        ctx.write_data(
-            make_data(items=[item_novo], ts_offset=0),
-            "tracker_new_data.json",
-        )
+def empty_target():
+    conn = database.get_db()
+    conn.execute('DELETE FROM records')
+    conn.execute('DELETE FROM settings')
 
-        data = tracker_app.load_data()
-        titulos = [i["title"] for i in data["items"] if i["id"] == "item-1"]
-        assert titulos == ["Versão Nova"], "O arquivo mais recente deve ganhar no dedup"
 
-    def test_arquivo_mais_antigo_nao_sobrescreve_novo(self, ctx):
-        """Garantia inversa: arquivo antigo não sobrescreve o novo."""
-        item_antigo = {"id": "item-x", "title": "Antigo", "project_id": "p1", "owner_id": "u1"}
-        item_atual  = {"id": "item-x", "title": "Atual",  "project_id": "p1", "owner_id": "u1"}
+def test_merge_prefers_newest_and_respects_deletions(tmp_path):
+    replica(tmp_path, 'tracker_a_data.json', make_data(ts_offset=-60,
+        projects=[{'id': 'p1'}], items=[{'id': 'i1', 'title': 'Old'}, {'id': 'deleted'}]))
+    replica(tmp_path / 'kit', 'tracker_b_data.json', make_data(
+        items=[{'id': 'i1', 'title': 'New'}], _deleted={'items': ['deleted']}))
+    state, cfg, snapshots, count = merge_json(tmp_path)
+    assert count == 2
+    assert state['items'] == [{'id': 'i1', 'title': 'New'}]
+    assert state['projects'] == [{'id': 'p1'}]
 
-        ctx.write_data(make_data(items=[item_atual],  ts_offset=0),     "tracker_a_data.json")
-        ctx.write_data(make_data(items=[item_antigo], ts_offset=-7200),  "tracker_b_data.json")
 
-        data = tracker_app.load_data()
-        result = next(i for i in data["items"] if i["id"] == "item-x")
-        assert result["title"] == "Atual"
+def test_deleted_project_suppresses_children_from_offline_replica(tmp_path):
+    replica(tmp_path, 'tracker_a_data.json', make_data(_deleted={'projects': ['p1']}))
+    replica(tmp_path, 'tracker_b_data.json', make_data(ts_offset=60,
+        projects=[{'id': 'p1'}], uml=[{'id': 'u1', 'project_id': 'p1'}]))
+    state, *_ = merge_json(tmp_path)
+    assert state['projects'] == [] and state['uml'] == []
 
-    def test_itens_de_arquivos_diferentes_sao_combinados(self, ctx):
-        """Itens distintos de arquivos separados aparecem todos no merge."""
-        ctx.write_data(
-            make_data(items=[{"id": "a", "title": "A", "project_id": "p1", "owner_id": "u1"}]),
-            "tracker_ana_data.json",
-        )
-        ctx.write_data(
-            make_data(items=[{"id": "b", "title": "B", "project_id": "p1", "owner_id": "u2"}]),
-            "tracker_bob_data.json",
-        )
 
-        data = tracker_app.load_data()
-        ids = {i["id"] for i in data["items"]}
-        assert {"a", "b"}.issubset(ids)
+def test_kit_replica_takes_precedence_over_same_root_filename(tmp_path):
+    replica(tmp_path, 'tracker_a_data.json', make_data(items=[{'id': 'root'}]))
+    replica(tmp_path / 'kit', 'tracker_a_data.json', make_data(items=[{'id': 'kit'}]))
+    assert merge_json(tmp_path)[0]['items'] == [{'id': 'kit'}]
 
-    def test_dedup_mesmo_item_em_dois_arquivos(self, ctx):
-        """O mesmo item em dois arquivos aparece apenas uma vez após o merge."""
-        item = {"id": "dup", "title": "Dup", "project_id": "p1", "owner_id": "u1"}
-        ctx.write_data(make_data(items=[item]), "tracker_a_data.json")
-        ctx.write_data(make_data(items=[item]), "tracker_b_data.json")
 
-        data = tracker_app.load_data()
-        assert len([i for i in data["items"] if i["id"] == "dup"]) == 1
+def test_migration_dry_run_then_apply_and_refuse_second_import(ctx, tmp_path):
+    source = tmp_path / 'legacy'
+    replica(source, 'tracker_test_data.json', make_data(projects=[{'id': 'p1'}]))
+    cfg = make_config(usuarios=[{'email': MEMBRO['email'], 'papel': 'membro'}])
+    replica(source, 'config.json', cfg)
+    empty_target()
+    assert import_json(source)['applied'] is False
+    assert database.read_state()['projects'] == []
+    before = (source / 'tracker_test_data.json').read_bytes()
+    assert import_json(source, apply=True)['applied'] is True
+    assert database.read_state()['projects'] == [{'id': 'p1'}]
+    assert database.setting('permissions') == cfg
+    assert (source / 'tracker_test_data.json').read_bytes() == before
+    with pytest.raises(ValueError):
+        import_json(source, apply=True)
 
-    def test_projetos_de_arquivos_diferentes_combinados(self, ctx):
-        """Projetos de arquivos separados são todos incluídos no merge."""
-        ctx.write_data(
-            make_data(projects=[{"id": "p1", "name": "Proj1", "owner_email": "a@example.invalid"}]),
-            "tracker_a_data.json",
-        )
-        ctx.write_data(
-            make_data(projects=[{"id": "p2", "name": "Proj2", "owner_email": "b@example.invalid"}]),
-            "tracker_b_data.json",
-        )
 
-        data = tracker_app.load_data()
-        ids = {p["id"] for p in data["projects"]}
-        assert {"p1", "p2"}.issubset(ids)
+def test_migration_aborts_without_partial_writes(ctx, tmp_path, monkeypatch):
+    source = tmp_path / 'legacy'
+    replica(source, 'tracker_test_data.json', make_data(projects=[{'id': 'p1'}]))
+    empty_target()
+    def fail(data):
+        database.set_setting('partial', True)
+        raise OSError('simulated disk error')
+    monkeypatch.setattr(database, 'write_state', fail)
+    with pytest.raises(OSError):
+        import_json(source, apply=True)
+    assert database.setting('partial') is None
+    assert database.setting('permissions') is None
 
-    def test_sem_arquivos_retorna_estrutura_valida(self, ctx):
-        """Sem nenhum arquivo em KIT_DIR, retorna estrutura padrão sem erros."""
-        data = tracker_app.load_data()
-        for chave in ["projects", "items", "users", "contacts", "calendario", "flowcharts"]:
-            assert chave in data
-            assert isinstance(data[chave], list)
 
-    def test_tres_arquivos_dedup_correto(self, ctx):
-        """Três arquivos com o mesmo item: apenas o mais recente prevalece."""
-        item_base  = {"id": "tri", "project_id": "p1", "owner_id": "u1"}
+def test_bad_json_stops_import_without_writing(ctx, tmp_path):
+    source = tmp_path / 'legacy'
+    source.mkdir()
+    (source / 'tracker_test_data.json').write_text('{invalid', encoding='utf-8')
+    empty_target()
+    with pytest.raises(json.JSONDecodeError):
+        import_json(source, apply=True)
+    assert database.get_db().execute('SELECT COUNT(*) FROM records').fetchone()[0] == 0
 
-        ctx.write_data(make_data(items=[{**item_base, "title": "Hora-2"}], ts_offset=-7200), "tracker_c_data.json")
-        ctx.write_data(make_data(items=[{**item_base, "title": "Hora-1"}], ts_offset=-3600), "tracker_b_data.json")
-        ctx.write_data(make_data(items=[{**item_base, "title": "Agora"}],  ts_offset=0),     "tracker_a_data.json")
 
-        data = tracker_app.load_data()
-        result = next(i for i in data["items"] if i["id"] == "tri")
-        assert result["title"] == "Agora"
+def test_cli_migration_is_dry_run_by_default(ctx, tmp_path):
+    source = tmp_path / 'legacy'
+    replica(source, 'tracker_test_data.json', make_data(items=[{'id': 'i1'}]))
+    empty_target()
+    result = ctx.app.test_cli_runner().invoke(args=['import-json', '--source', str(source)])
+    assert result.exit_code == 0
+    assert json.loads(result.output)['applied'] is False
+    assert database.read_state()['items'] == []
 
-    def test_usuarios_de_arquivos_diferentes_combinados(self, ctx):
-        """Users de arquivos separados são todos incluídos (sem dedup por email, por id)."""
-        u1 = {"id": "uid-1", "name": "User1", "email": "u1@example.invalid", "role": "membro"}
-        u2 = {"id": "uid-2", "name": "User2", "email": "u2@example.invalid", "role": "membro"}
 
-        ctx.write_data(make_data(users=[u1]), "tracker_a_data.json")
-        ctx.write_data(make_data(users=[u2]), "tracker_b_data.json")
-
-        data = tracker_app.load_data()
-        ids = {u["id"] for u in data["users"]}
-        assert {"uid-1", "uid-2"}.issubset(ids)
+def test_backup_contains_committed_state_and_refuses_overwrite(ctx, tmp_path):
+    ctx.write_data(make_data(projects=[{'id': 'p1'}]))
+    destination = tmp_path / 'backup.sqlite3'
+    database.backup(destination)
+    conn = database.connect(destination)
+    try:
+        assert conn.execute("SELECT id FROM records WHERE collection='projects'").fetchone()[0] == 'p1'
+    finally:
+        conn.close()
+    with pytest.raises(FileExistsError):
+        database.backup(destination)

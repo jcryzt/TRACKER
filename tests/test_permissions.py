@@ -8,7 +8,7 @@ Cobre:
 """
 
 import pytest
-import app as tracker_app
+import services as tracker_app
 from tests.conftest import (
     ADMIN, LIDER, MEMBRO, OTHER,
     make_data, make_config,

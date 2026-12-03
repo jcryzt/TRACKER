@@ -12,7 +12,7 @@ Cobre:
 """
 
 import pytest
-import app as tracker_app
+import services as tracker_app
 from tests.conftest import (
     ADMIN, LIDER, MEMBRO, OTHER,
     make_data, make_config,
@@ -43,7 +43,7 @@ class TestAutenticacao:
 
     def test_sem_token_retorna_401(self, ctx, monkeypatch):
         """Rotas protegidas retornam 401 quando não há token."""
-        monkeypatch.setattr(tracker_app, "_get_token", lambda: (None, "not_authenticated"))
+        monkeypatch.setattr(__import__("auth"), "current_user", lambda: None)
         r = ctx.client.get("/api/projects")
         assert r.status_code == 401
         assert r.get_json().get("code") == "UNAUTHENTICATED"

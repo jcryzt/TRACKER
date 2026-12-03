@@ -1,13 +1,3 @@
-# ── Runtime ───────────────────────────────────────────────────────────────────
-flask>=3.0.0
-flask-limiter>=3.5.0
-msal>=1.28.0
-requests>=2.31.0
-cryptography>=42.0.0
-
-# ── Testes ────────────────────────────────────────────────────────────────────
-pytest>=8.0.0
-pytest-flask>=1.3.0
-
-# ── Build (só na máquina de build, não em produção) ───────────────────────────
-# pyinstaller>=6.0.0
+flask>=3.0,<4
+msal>=1.28,<2
+waitress>=3,<4

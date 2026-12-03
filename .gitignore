@@ -5,6 +5,14 @@ sp_config.json
 config.json
 node_modules/
 .pytest_cache/
+.env
+.env.local
+instance/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+exports/
 
 # ── Pasta kit (seeds baixados + token de login) ───────────────────────────────
 kit/
@@ -54,3 +62,6 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ── Dados e builds do Tracker antigo (fonte do flask import-json) ─────────────
+_legado/

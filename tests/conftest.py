@@ -1,56 +1,24 @@
-"""
-conftest.py — Fixtures compartilhadas para todos os testes do TRACKER.
-
-Estratégia:
-  1. Mockar o módulo config ANTES de importar app.py (evita ImportError).
-  2. Redirecionar KIT_DIR, BASE_DIR, SEED_DIR e CONFIG_FILE para tmp_path.
-  3. Mockar _get_token() e _get_current_user() para dispensar MSAL.
-  4. Expor fixture `ctx` com helpers: set_user(), write_data(), write_config().
-"""
-
-import sys
-import types
+"""Isolated central database and authenticated browser sessions for tests."""
 import json
-import os
+import secrets
 from datetime import datetime, timezone, timedelta
-from unittest.mock import patch
 
 import pytest
+from app import create_app
+import auth
+import database
+import services
 
-# ── 1. sys.path: garante que o app.py seja importável de qualquer lugar ────────
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _ROOT not in sys.path:
-    sys.path.insert(0, _ROOT)
-
-# ── 2. Mock do config.py ANTES de importar o app ─────────────────────────────
-_mock_config = types.ModuleType("config")
-_mock_config.AAD_CLIENT_ID = "test-client-id"
-_mock_config.AAD_AUTHORITY = "https://login.microsoftonline.com/common"
-_mock_config.SCOPES = ["https://graph.microsoft.com/.default"]
-_mock_config.SP_HOST = "test.sharepoint.com"
-_mock_config.SP_SITE = "testsite"
-_mock_config.SP_FOLDER = "TRACKER"
-_mock_config.SP_SEEDS = "seeds"
-_mock_config.PORT = 5000
-_mock_config.HOST = "127.0.0.1"
-_mock_config.ONEDRIVE_PATH = ""
-sys.modules["config"] = _mock_config
-
-# ── 3. Agora importa o módulo da aplicação ────────────────────────────────────
-import app as tracker_app  # noqa: E402
-
-# ── Usuários de teste reutilizáveis ───────────────────────────────────────────
-ADMIN  = {"id": "u-admin",  "name": "Admin User",  "email": "admin@example.invalid",  "initials": "AU"}
-LIDER  = {"id": "u-lider",  "name": "Lider User",  "email": "lider@example.invalid",  "initials": "LU"}
-MEMBRO = {"id": "u-membro", "name": "Membro User", "email": "membro@example.invalid", "initials": "MU"}
-OTHER  = {"id": "u-other",  "name": "Other User",  "email": "other@example.invalid",  "initials": "OU"}
+ADMIN = {'id': 'u-admin', 'name': 'Admin User', 'email': 'admin@example.invalid', 'initials': 'AU'}
+LIDER = {'id': 'u-lider', 'name': 'Lider User', 'email': 'lider@example.invalid', 'initials': 'LU'}
+MEMBRO = {'id': 'u-membro', 'name': 'Member User', 'email': 'membro@example.invalid', 'initials': 'MU'}
+OTHER = {'id': 'u-other', 'name': 'Other User', 'email': 'other@example.invalid', 'initials': 'OU'}
 
 
 def _ts(offset_seconds: int = 0) -> str:
     """Retorna timestamp ISO 8601 UTC com offset opcional em segundos."""
     t = datetime.now(timezone.utc) + timedelta(seconds=offset_seconds)
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
-
 
 def make_data(projects=None, items=None, users=None, ts_offset=0, **kwargs) -> dict:
     """Cria um dataset mínimo válido para testes."""
@@ -68,7 +36,6 @@ def make_data(projects=None, items=None, users=None, ts_offset=0, **kwargs) -> d
     }
     d.update(kwargs)
     return d
-
 
 def make_config(usuarios=None, analysts=None, project_permissions=None) -> dict:
     """Cria um dict no formato novo do config.json (plain JSON, sem criptografia).
@@ -115,87 +82,56 @@ def make_config(usuarios=None, analysts=None, project_permissions=None) -> dict:
 
     return {'usuarios': list(us.values())}
 
+_plain_config = make_config
+
+def make_config(*args, **kwargs):
+    cfg = _plain_config(*args, **kwargs)
+    existing = {u['email'] for u in cfg['usuarios']}
+    for identity, role in ((ADMIN, 'admin'), (LIDER, 'lider')):
+        if identity['email'] not in existing:
+            cfg['usuarios'].append({'email': identity['email'], 'papel': role,
+                                    'projetos_dono': [], 'projetos_acesso': []})
+    return cfg
+
 
 class TestContext:
-    """Contexto de teste exposto pela fixture `ctx`."""
+    __test__ = False
+    def __init__(self, app, base):
+        self.app = app
+        self.base = base
+        self.kit = base / 'kit'
+        self.kit.mkdir(parents=True, exist_ok=True)
+        self.client = app.test_client()
+        self.write_config(make_config())
+        self.set_user(ADMIN)
 
-    def __init__(self, kit_dir, tmp_path, client, current_user_ref, reset_fn):
-        self.kit  = kit_dir
-        self.base = tmp_path
-        self.client = client
-        self._user_ref = current_user_ref
-        self._reset = reset_fn
+    def set_user(self, user):
+        sid = secrets.token_urlsafe(32)
+        csrf = secrets.token_urlsafe(32)
+        payload = {'user': dict(user), 'csrf': csrf}
+        database.get_db().execute('INSERT INTO sessions VALUES (?, ?, ?)',
+                                  (auth._key(sid), json.dumps(payload), __import__('time').time()+3600))
+        with self.client.session_transaction() as signed:
+            signed.clear()
+            signed['sid'] = sid
+        self.client.environ_base['HTTP_X_CSRF_TOKEN'] = csrf
 
-    def set_user(self, user: dict):
-        """Troca o usuário autenticado para o próximo request."""
-        self._user_ref.clear()
-        self._user_ref.update(user)
+    def write_data(self, data, filename=None):
+        with database.transaction(database.get_db()):
+            database.write_state(data)
 
-    def write_data(self, data: dict, filename: str = "tracker_test_data.json"):
-        """Escreve um arquivo de dados em KIT_DIR e invalida o cache."""
-        if "_modified_at" not in data:
-            data["_modified_at"] = _ts()
-        path = self.kit / filename
-        path.write_text(json.dumps(data), encoding="utf-8")
-        self._reset()
-
-    def write_config(self, cfg: dict):
-        """Escreve config.json (plain JSON) e invalida o cache."""
-        path = self.base / "config.json"
-        path.write_text(json.dumps(cfg), encoding="utf-8")
-        tracker_app._cfg_cache["cfg"] = None
-        tracker_app._cfg_cache["ts"]  = 0.0
+    def write_config(self, cfg):
+        services._save_config(cfg)
 
     def reset(self):
-        """Invalida todos os caches de dados e configuração."""
-        self._reset()
+        # The central store reads committed database state; there is no JSON cache.
+        pass
 
 
 @pytest.fixture
-def ctx(tmp_path, monkeypatch):
-    """
-    Fixture principal: cliente Flask isolado com diretórios temporários e auth mockada.
-
-    Uso típico:
-        def test_algo(ctx):
-            ctx.set_user(MEMBRO)
-            ctx.write_data(make_data(items=[...]))
-            r = ctx.client.put('/api/items/i1', json={...})
-            assert r.status_code == 200
-    """
-    kit_dir  = tmp_path / "kit"
-    kit_dir.mkdir()
-    seed_dir = tmp_path / "seeds"
-    seed_dir.mkdir()
-
-    # Redireciona variáveis de diretório do módulo para o diretório temporário
-    monkeypatch.setattr(tracker_app, "BASE_DIR",            str(tmp_path))
-    monkeypatch.setattr(tracker_app, "KIT_DIR",             str(kit_dir))
-    monkeypatch.setattr(tracker_app, "DATA_FILE",           str(kit_dir / "tracker_data.json"))
-    monkeypatch.setattr(tracker_app, "SEED_DIR",            str(seed_dir))
-    monkeypatch.setattr(tracker_app, "TRACKER_CONFIG_FILE", str(tmp_path / "tracker_config.json"))
-    monkeypatch.setattr(tracker_app, "CONFIG_FILE",         str(tmp_path / "config.json"))
-    monkeypatch.setattr(tracker_app, "ONEDRIVE_PATH",       "")
-    monkeypatch.setattr(tracker_app, "SP_CONFIG_FILE",      str(tmp_path / "sp_config.json"))
-
-    # Usuário atual (dict mutável — testes chamam ctx.set_user() para trocar)
-    _current_user: dict = dict(ADMIN)
-
-    def _reset_caches():
-        monkeypatch.setattr(tracker_app, "_data_cache", None)
-        monkeypatch.setattr(tracker_app, "_cache_ts",   0.0)
-        tracker_app._tracker_cfg_cache["cfg"] = None
-        tracker_app._tracker_cfg_cache["ts"]  = 0.0
-        tracker_app._cfg_cache["cfg"] = None
-        tracker_app._cfg_cache["ts"]  = 0.0
-        tracker_app._user_cache["user"] = None
-        tracker_app._user_cache["ts"]   = 0.0
-
-    with (
-        patch.object(tracker_app, "_get_token",        return_value=("fake-token", None)),
-        patch.object(tracker_app, "_get_current_user", return_value=_current_user),
-    ):
-        with tracker_app.app.test_client() as client:
-            _reset_caches()
-            context = TestContext(kit_dir, tmp_path, client, _current_user, _reset_caches)
-            yield context
+def ctx(tmp_path):
+    app = create_app({'TESTING': True, 'SECRET_KEY': secrets.token_hex(32),
+        'DATABASE': str(tmp_path / 'tracker.sqlite3'), 'DATA_DIR': str(tmp_path),
+        'SESSION_COOKIE_SECURE': False, 'ADMIN_EMAIL': ADMIN['email']})
+    with app.app_context():
+        yield TestContext(app, tmp_path)
