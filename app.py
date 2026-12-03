@@ -75,7 +75,7 @@ def create_app(config=None):
         message = error.description if isinstance(error, HTTPException) else 'Nao foi possivel concluir a operacao'
         return jsonify(error=message), code
 
-    from migration import register_commands
+    from cli import register_commands
     register_commands(app)
     return app
 

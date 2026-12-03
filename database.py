@@ -6,14 +6,11 @@ from pathlib import Path
 
 from flask import current_app, g
 
-COLLECTIONS = (
-    'projects', 'items', 'flowcharts', 'versions', 'mapa', 'mapas', 'uml',
-    'users', 'contacts', 'calendario', 'recebimentos', 'rotina_ciclos', 'rotina_tarefas',
-)
+COLLECTIONS = ('projects', 'items', 'mapa', 'mapas', 'users', 'contacts', 'calendario')
 
 
 def empty_state():
-    return {**{name: [] for name in COLLECTIONS}, 'rot_processo': {}}
+    return {name: [] for name in COLLECTIONS}
 
 
 def connect(path):
@@ -44,6 +41,10 @@ def initialize(path):
             );
             PRAGMA user_version=1;
         ''')
+        # Remove dados de telas que nao existem mais.
+        conn.execute('DELETE FROM records WHERE collection NOT IN (%s)' % ','.join('?' * len(COLLECTIONS)),
+                     COLLECTIONS)
+        conn.execute("DELETE FROM settings WHERE key IN ('rot_processo', 'json_import')")
     finally:
         conn.close()
 
@@ -93,7 +94,6 @@ def read_state():
     for row in get_db().execute('SELECT collection,payload FROM records ORDER BY rowid'):
         if row['collection'] in state:
             state[row['collection']].append(json.loads(row['payload']))
-    state['rot_processo'] = setting('rot_processo', {})
     return state
 
 
@@ -118,7 +118,6 @@ def write_state(state):
         existing = conn.execute('SELECT id FROM records WHERE collection=?', (collection,)).fetchall()
         conn.executemany('DELETE FROM records WHERE collection=? AND id=?',
                          [(collection, row['id']) for row in existing if row['id'] not in ids])
-    set_setting('rot_processo', state.get('rot_processo', {}))
 
 
 def backup(destination):

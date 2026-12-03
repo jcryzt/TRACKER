@@ -1,10 +1,4 @@
-# ── Configuração sensível (NUNCA commitar) ────────────────────────────────────
-config.py
-ms_config.json
-sp_config.json
-config.json
-node_modules/
-.pytest_cache/
+# ── Segredos e dados (NUNCA commitar) ─────────────────────────────────────────
 .env
 .env.local
 instance/
@@ -12,56 +6,25 @@ instance/
 *.sqlite3-wal
 *.sqlite3-shm
 *.db
-exports/
-
-# ── Pasta kit (seeds baixados + token de login) ───────────────────────────────
-kit/
-
-# ── Dados locais legados (raiz) ───────────────────────────────────────────────
-tracker_data.json
-tracker_*_data.json
-tracker_config.json
-.sp_token_cache.bin
-
-# ── Seeds locais ──────────────────────────────────────────────────────────────
-seeds/
-!seeds/.gitkeep
-
-# ── Backups gerados automaticamente ──────────────────────────────────────────
-*.bak_*
-*.bak
 
 # ── Python ────────────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
-
-# ── Ambientes virtuais ────────────────────────────────────────────────────────
+.pytest_cache/
 .venv/
 venv/
-env/
-ENV/
 
-# ── Build / distribuição (PyInstaller) ────────────────────────────────────────
-build/
+# ── Pacote gerado pelo build.bat ──────────────────────────────────────────────
 dist/
-*.spec
 
-# ── Logs ─────────────────────────────────────────────────────────────────────
+# ── Logs e backups ────────────────────────────────────────────────────────────
 *.log
+*.bak
+*.bak_*
 
-# ── IDEs ──────────────────────────────────────────────────────────────────────
+# ── IDEs / SO ─────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
-*.swp
-*.swo
-
-# ── OS ────────────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# ── Dados e builds do Tracker antigo (fonte do flask import-json) ─────────────
-_legado/

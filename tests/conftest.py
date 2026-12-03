@@ -1,7 +1,6 @@
 """Isolated central database and authenticated browser sessions for tests."""
 import json
 import secrets
-from datetime import datetime, timezone, timedelta
 
 import pytest
 from app import create_app
@@ -15,24 +14,15 @@ MEMBRO = {'id': 'u-membro', 'name': 'Member User', 'email': 'membro@example.inva
 OTHER = {'id': 'u-other', 'name': 'Other User', 'email': 'other@example.invalid', 'initials': 'OU'}
 
 
-def _ts(offset_seconds: int = 0) -> str:
-    """Retorna timestamp ISO 8601 UTC com offset opcional em segundos."""
-    t = datetime.now(timezone.utc) + timedelta(seconds=offset_seconds)
-    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-def make_data(projects=None, items=None, users=None, ts_offset=0, **kwargs) -> dict:
+def make_data(projects=None, items=None, users=None, **kwargs) -> dict:
     """Cria um dataset mínimo válido para testes."""
     d = {
         "projects":     projects   or [],
         "items":        items      or [],
         "users":        users      or [],
-        "flowcharts":   [],
-        "versions":     [],
         "mapa":         [],
         "contacts":     [],
         "calendario":   [],
-        "recebimentos": [],
-        "_modified_at": _ts(ts_offset),
     }
     d.update(kwargs)
     return d
@@ -99,8 +89,6 @@ class TestContext:
     def __init__(self, app, base):
         self.app = app
         self.base = base
-        self.kit = base / 'kit'
-        self.kit.mkdir(parents=True, exist_ok=True)
         self.client = app.test_client()
         self.write_config(make_config())
         self.set_user(ADMIN)

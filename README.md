@@ -1,6 +1,6 @@
 # Tracker - servidor local
 
-Aplicacao Flask com quatro telas: Mapa, Kanban, Processos e Calendario. Uma unica maquina hospeda o sistema e o SQLite; a equipe acessa pelo navegador. Nao ha instalacao nos computadores dos usuarios nem sincronizacao de JSON por analista.
+Aplicacao Flask com quatro telas: Mapa, Kanban, Processos e Calendario. Uma unica maquina hospeda o sistema e o SQLite; a equipe acessa pelo navegador. Nao ha instalacao nos computadores dos usuarios.
 
 ## Estrutura
 
@@ -10,7 +10,8 @@ Aplicacao Flask com quatro telas: Mapa, Kanban, Processos e Calendario. Uma unic
 - `database.py`: persistencia SQLite e backup consistente.
 - `auth.py`: login Microsoft e sessoes individuais por navegador.
 - `settings.py`: configuracao do servidor.
-- `migration.py`: importacao explicita dos JSON antigos.
+- `cli.py`: comando de backup do banco.
+- `rodar_local.py` / `rodar_local.bat`: teste local sem login Microsoft.
 - `serve.py`: servidor de producao Waitress.
 - `templates/` e `static/`: HTML, CSS e JavaScript. O JavaScript fica em `static/js/`, um arquivo por tela (`itens.js` para Kanban e Processos, `mapa.js`, `calendario.js`), mais `core.js` (comum), `contatos.js`, `seeds.js` e `main.js` (inicialização, carregado por último).
 - `tests/`: testes sem acesso a contas ou dados reais.
@@ -39,7 +40,7 @@ Preencha o `.env` somente na maquina servidora:
 
 O arquivo usa linhas literais `CHAVE=valor`; aspas externas sao opcionais. Nao executa comandos nem expande variaveis. Variaveis ja definidas no processo prevalecem sobre o `.env`.
 
-O login compartilhado por Device Code foi substituido pelo fluxo de autorizacao Web: cada navegador entra na propria conta. Cadastre um aplicativo Web no Microsoft Entra, de tenant unico, com a URL de retorno do servidor, e forneca a credencial apenas no `.env`. O codigo nao reutiliza tokens do computador antigo. Nao e necessario acesso ao SharePoint para persistir projetos.
+Cada navegador entra com a propria conta Microsoft. Cadastre um aplicativo Web no Microsoft Entra, de tenant unico, com a URL de retorno do servidor, e forneca a credencial apenas no `.env`.
 
 ## Executar na rede local
 
@@ -53,21 +54,9 @@ O processo deve permanecer em execucao na maquina servidora. Para operacao perma
 
 O SQLite fica exclusivamente no disco do servidor. Os navegadores nunca abrem o arquivo do banco. Transacoes `BEGIN IMMEDIATE` protegem cada operacao de leitura/alteracao/gravacao, inclusive quando existem duas instancias na mesma maquina. O sistema suporta varios usuarios, mas apenas um escritor por vez; nao e uma arquitetura de servidores distribuidos.
 
-## Migrar os arquivos existentes
+## Testar no proprio computador
 
-Antes da troca, pare a versao antiga e preserve uma copia dos JSON e das configuracoes. No servidor novo, configure a pasta de dados e a chave de sessao. Importe antes de permitir o primeiro login; o destino deve estar vazio.
-
-```powershell
-# Simular: apenas leitura, sem importar nem alterar os arquivos originais
-.\.venv\Scripts\python.exe -m flask --app app:create_app import-json --source "_legado"
-
-# Aplicar no banco novo somente apos conferir os totais
-.\.venv\Scripts\python.exe -m flask --app app:create_app import-json --source "_legado" --apply
-```
-
-Os dados do Tracker antigo (`kit/`, `seeds/`, `config.json` e `tracker_*_data.json`) ficam na pasta `_legado`, fora do Git. A importacao combina os arquivos por `_modified_at`, prioriza `kit/` sobre arquivos de mesmo nome na raiz e respeita `_deleted`, inclusive exclusoes de filhos de projetos, mapas e ciclos. Tambem importa usuarios dos seeds `USR_`, snapshots legados e os papeis/permissoes de `config.json`. Tokens, `config.py`, chaves e caminhos do SharePoint nao sao importados. Configuracoes criptografadas antigas (`tracker_config.json`) nao sao fonte de permissao neste modelo; confira se os acessos estao no `config.json` antes da migracao.
-
-Sem `--apply`, nada e importado. Com `--apply`, todas as alteracoes acontecem numa unica transacao e uma segunda importacao e recusada. O programa nao faz migracao automatica ao iniciar. Os dados reais desta maquina nao foram migrados pela refatoracao.
+Sem `.env`, rode `python app.py` ou `rodar_local.bat`. O Tracker abre em `http://127.0.0.1:5370` com um login de teste, sem Microsoft, e o banco fica em `%LOCALAPPDATA%\TrackerTesteLocal`. Esse modo so aceita conexoes da propria maquina e se recusa a iniciar se o login Microsoft estiver configurado.
 
 ## Usuarios, snapshots e recuperacao
 
@@ -79,9 +68,9 @@ Os snapshots da interface preservam o estado dos quadros no banco. Restaurar um 
 .\.venv\Scripts\python.exe -m flask --app app:create_app backup-db --output "CAMINHO_DE_UM_NOVO_BACKUP.sqlite3"
 ```
 
-O comando usa a API de backup do SQLite e recusa sobrescrever um arquivo existente. Para recuperar uma falha completa, pare o servidor, preserve o banco atual e seus arquivos auxiliares, restaure um backup consistente na pasta de dados e reinicie. Preserve tambem o `.env` em local seguro. Exportacoes PowerPoint ficam em `exports/` e devem ser copiadas separadamente se precisarem ser preservadas. Copie apenas backups concluidos para o OneDrive; nunca coloque o banco ativo la.
+O comando usa a API de backup do SQLite e recusa sobrescrever um arquivo existente. Para recuperar uma falha completa, pare o servidor, preserve o banco atual e seus arquivos auxiliares, restaure um backup consistente na pasta de dados e reinicie. Preserve tambem o `.env` em local seguro. Copie apenas backups concluidos para o OneDrive; nunca coloque o banco ativo la.
 
-O backup pode conter dados pessoais. `.env`, bancos, tokens, exportacoes e JSON de analistas devem permanecer fora do Git.
+O backup pode conter dados pessoais. `.env` e bancos devem permanecer fora do Git.
 
 ## Validar e distribuir
 
@@ -92,6 +81,6 @@ Get-ChildItem static\js\*.js | ForEach-Object { node --check $_.FullName }
 build.bat
 ```
 
-`build.bat` monta `dist/tracker-server.zip` com os fontes necessarios. O pacote nao inclui `.env`, banco, tokens ou dados dos usuarios. Instale as dependencias no servidor e configure o `.env` localmente. Os usuarios precisam apenas do navegador. As configuracoes locais antigas foram preservadas para permitir retorno a versao anterior, mas o servidor novo usa `.env`.
+`build.bat` monta `dist/tracker-server.zip` com os fontes necessarios. O pacote nao inclui `.env`, banco, tokens ou dados dos usuarios. Instale as dependencias no servidor e configure o `.env` localmente. Os usuarios precisam apenas do navegador.
 
 Referencias oficiais: [Flask com Waitress](https://flask.palletsprojects.com/en/stable/deploying/waitress/), [login Web com MSAL](https://learn.microsoft.com/en-us/entra/msal/python/getting-started/acquiring-tokens), [SQLite WAL e disco local](https://www.sqlite.org/wal.html).

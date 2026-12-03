@@ -25,7 +25,7 @@ def _saved(name, ask=None):
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
-    email = _saved('usuario.txt', lambda: input('Seu email (o mesmo do Tracker antigo): ').strip().lower())
+    email = _saved('usuario.txt', lambda: input('Seu email: ').strip().lower())
     os.environ.update({
         'TRACKER_DEV_LOGIN': '1', 'TRACKER_DEV_EMAIL': email, 'TRACKER_ADMIN_EMAIL': email,
         'TRACKER_HOST': '127.0.0.1', 'TRACKER_PORT': PORT, 'TRACKER_COOKIE_SECURE': '0',
@@ -34,17 +34,6 @@ def main():
     for key in ('TRACKER_CLIENT_ID', 'TRACKER_CLIENT_SECRET', 'TRACKER_TENANT_ID', 'TRACKER_REDIRECT_URI'):
         os.environ[key] = ''
     sys.path.insert(0, str(ROOT))
-    from app import create_app
-    import migration
-
-    first_run = not (DATA / 'tracker.sqlite3').exists()
-    app = create_app()
-    legacy = ROOT / '_legado'
-    if first_run and legacy.is_dir() and input('Importar os dados da pasta _legado? (s/n): ').strip().lower() == 's':
-        with app.app_context():
-            result = migration.import_json(legacy, apply=True)
-        print('Importado:', {k: v for k, v in result['records'].items() if v})
-
     url = 'http://127.0.0.1:' + PORT
     print('\nTracker (teste local) em', url, '- feche esta janela para parar.\n')
     threading.Timer(1.5, webbrowser.open, [url]).start()

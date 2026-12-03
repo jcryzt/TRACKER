@@ -119,12 +119,6 @@ def config_analyst(email=None):
     return jsonify(ok=True, analyst=_analyst(entry))
 
 
-@bp.get('/api/sp/status')
-def central_status():
-    return jsonify(mode='central', centralized=True, onedrive_available=False,
-                   graph_authenticated=False, authenticated=True)
-
-
 def _snapshot_name(name):
     import re
     name = (name or '').strip().upper().removesuffix('.JSON')
@@ -398,12 +392,8 @@ def delete_project(pid):
             return jsonify({'error': 'Somente o dono ou lider/admin pode excluir este projeto'}), 403
     _delete_records(data, 'projects', lambda p: p['id'] == pid)
     _delete_records(data, 'items', lambda i: i.get('project_id') == pid)
-    _delete_records(data, 'flowcharts', lambda f: f.get('project_id') == pid)
-    _delete_records(data, 'versions', lambda v: v.get('project_id') == pid)
     _delete_records(data, 'mapa', lambda m: m.get('project_id') == pid)
     _delete_records(data, 'mapas', lambda m: m.get('project_id') == pid)
-    for bucket in ('uml', 'rotina_ciclos', 'rotina_tarefas', 'recebimentos'):
-        _delete_records(data, bucket, lambda obj: obj.get('project_id') == pid)
     save_data(data)
 
     return jsonify({'ok': True})

@@ -54,14 +54,14 @@ def test_cannot_move_owned_item_or_change_its_identity(ctx):
 def test_project_deletion_removes_all_children_after_restart(ctx):
     ctx.set_user(MEMBRO)
     ctx.write_data(make_data(projects=[project(MEMBRO)], items=[{'id': 'i1', 'project_id': 'p1'}],
-                             uml=[{'id': 'u1', 'project_id': 'p1'}]))
+                             mapa=[{'id': 'm1', 'project_id': 'p1'}]))
     assert ctx.client.delete('/api/projects/p1').status_code == 200
     # A second application instance reads the same committed database, with no merge/cache.
     from app import create_app
     other_app = create_app(dict(ctx.app.config))
     with other_app.app_context():
         state = database.read_state()
-        assert state['projects'] == [] and state['items'] == [] and state['uml'] == []
+        assert state['projects'] == [] and state['items'] == [] and state['mapa'] == []
 
 
 def test_failed_save_rolls_back_data_and_config(ctx, monkeypatch):
@@ -127,9 +127,3 @@ def test_last_admin_cannot_be_removed_and_roles_change_immediately(ctx):
     assert ctx.client.get('/api/me').get_json()['role'] == 'lider'
     ctx.set_user(ADMIN)
     assert ctx.client.put('/api/users/' + ADMIN['id'] + '/role', json={'role': 'membro'}).status_code == 400
-
-
-@pytest.mark.parametrize('path', ['/api/shutdown', '/api/sp/push-main', '/api/sp/download-main'])
-def test_legacy_operations_cannot_replace_central_data_or_stop_server(ctx, path):
-    assert ctx.client.post(path, json={}).status_code == 404
-
