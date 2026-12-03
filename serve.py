@@ -10,7 +10,7 @@ def main():
     app = create_app()
     missing = [name for name in ('AAD_CLIENT_ID', 'AAD_CLIENT_SECRET', 'AAD_TENANT_ID', 'REDIRECT_URI')
                if not app.config.get(name)]
-    if missing:
+    if missing and not app.config.get('DEV_LOGIN'):
         raise RuntimeError('Configure o login Microsoft antes de iniciar: ' + ', '.join(missing))
     import services
     with app.app_context():

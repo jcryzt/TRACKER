@@ -12,7 +12,10 @@
     <div class="login-icon">T</div>
     <h1>Tracker</h1>
     <p>Projetos, demandas e rotinas da equipe em um lugar.</p>
-    {% if configured %}
+    {% if dev %}
+    <a class="login-button" href="/auth/dev-login">Entrar (teste local)</a>
+    <p class="login-note">Modo de teste: sem login Microsoft, so neste computador.</p>
+    {% elif configured %}
     <a class="login-button" href="/auth/login">Entrar com a Microsoft</a>
     <p class="login-note">Use sua conta corporativa. Sua sessao pertence somente a este navegador.</p>
     {% else %}

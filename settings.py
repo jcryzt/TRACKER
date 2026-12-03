@@ -37,5 +37,9 @@ def defaults():
         'SESSION_COOKIE_SECURE': os.environ.get('TRACKER_COOKIE_SECURE', '1') != '0',
         'SESSION_SECONDS': 8 * 3600, 'MAX_CONTENT_LENGTH': 10 * 1024 * 1024,
         'SOURCE_DIR': str(base), 'HOST': os.environ.get('TRACKER_HOST', '127.0.0.1'),
-        'PORT': int(os.environ.get('TRACKER_PORT', '5000')),
+        'PORT': int(os.environ.get('TRACKER_PORT', '5370')),
+        # Teste local sem Microsoft: so vale em 127.0.0.1 (ver rodar_local.py).
+        'DEV_LOGIN': os.environ.get('TRACKER_DEV_LOGIN', '0') == '1',
+        'DEV_EMAIL': os.environ.get('TRACKER_DEV_EMAIL', '').lower().strip(),
+        'DEV_NAME': os.environ.get('TRACKER_DEV_NAME', '').strip(),
     }

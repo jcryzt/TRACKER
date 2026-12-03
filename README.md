@@ -34,7 +34,7 @@ Preencha o `.env` somente na maquina servidora:
 | `TRACKER_CLIENT_ID`, `TRACKER_CLIENT_SECRET`, `TRACKER_TENANT_ID` | Aplicativo Web Microsoft Entra registrado no tenant da empresa |
 | `TRACKER_REDIRECT_URI` | URL HTTPS do servidor terminando em `/auth/callback`, cadastrada exatamente no Entra |
 | `TRACKER_ADMIN_EMAIL` | Conta que recebe o primeiro acesso administrativo quando ainda nao tem cadastro de permissoes |
-| `TRACKER_HOST`, `TRACKER_PORT` | Endereco de escuta do Waitress; padrao `127.0.0.1:5000` |
+| `TRACKER_HOST`, `TRACKER_PORT` | Endereco de escuta do Waitress; padrao `127.0.0.1:5370` |
 | `TRACKER_COOKIE_SECURE` | `1` em producao HTTPS; `0` apenas para verificacao local por HTTP |
 
 O arquivo usa linhas literais `CHAVE=valor`; aspas externas sao opcionais. Nao executa comandos nem expande variaveis. Variaveis ja definidas no processo prevalecem sobre o `.env`.

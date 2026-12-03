@@ -1,5 +1,4 @@
 ﻿"""Tracker application factory. Start production with python serve.py."""
-import logging
 from pathlib import Path
 
 from flask import Flask, g, jsonify, request
@@ -19,6 +18,11 @@ def create_app(config=None):
         app.config.update(config)
     if not app.config['SECRET_KEY'] or len(app.config['SECRET_KEY']) < 32:
         raise RuntimeError('Configure TRACKER_SECRET_KEY with at least 32 random characters')
+    if app.config.get('DEV_LOGIN'):
+        aad = [k for k in ('AAD_CLIENT_ID', 'AAD_CLIENT_SECRET', 'AAD_TENANT_ID') if app.config.get(k)]
+        if app.config['HOST'] not in ('127.0.0.1', 'localhost') or aad or not app.config.get('DEV_EMAIL'):
+            raise RuntimeError('O modo de teste local exige TRACKER_HOST=127.0.0.1, TRACKER_DEV_EMAIL '
+                               'e nenhum login Microsoft configurado')
     path = Path(app.config['DATABASE']).resolve()
     if not app.testing and (str(path).startswith('\\\\') or any(p.lower().startswith('onedrive') for p in path.parts)):
         raise RuntimeError('Keep the central database on the server local disk, outside OneDrive/network shares')

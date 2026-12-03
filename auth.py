@@ -71,7 +71,26 @@ def login_page():
         return redirect('/')
     configured = all(current_app.config.get(k) for k in
                      ('AAD_CLIENT_ID', 'AAD_CLIENT_SECRET', 'AAD_TENANT_ID', 'REDIRECT_URI'))
-    return render_template('auth.html', configured=configured)
+    return render_template('auth.html', configured=configured, dev=bool(current_app.config.get('DEV_LOGIN')))
+
+
+@bp.get('/auth/dev-login')
+def dev_login():
+    """Login de teste sem Microsoft; existe apenas no modo local e so aceita a propria maquina."""
+    cfg = current_app.config
+    if not cfg.get('DEV_LOGIN') or request.remote_addr not in ('127.0.0.1', '::1'):
+        abort(404)
+    email = cfg['DEV_EMAIL']
+    known = next((u for u in services.load_data()['users'] if (u.get('email') or '').lower() == email), None)
+    name = cfg.get('DEV_NAME') or (known or {}).get('name') or email.split('@')[0]
+    identity = {'id': (known or {}).get('id') or 'local-' + hashlib.sha256(email.encode()).hexdigest()[:16],
+                'email': email, 'name': name,
+                'initials': ''.join(word[0] for word in name.split()[:2]).upper() or '?'}
+    with database.transaction(database.get_db()):
+        services.register_user(identity, email)
+        destroy_session()
+        create_session({'user': identity})
+    return redirect('/')
 
 
 @bp.get('/auth/login')

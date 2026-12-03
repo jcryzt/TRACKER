@@ -88,3 +88,26 @@ def test_server_requires_random_secret_and_local_database(tmp_path, monkeypatch)
 def test_demo_contains_no_contacts(ctx):
     assert ctx.client.post('/api/seed', json={}).get_json()['count'] == 3
     assert ctx.client.get('/api/contacts').get_json() == []
+
+
+def test_dev_login_is_off_by_default(ctx):
+    ctx.client.post('/api/auth/logout')
+    assert ctx.client.get('/auth/dev-login').status_code == 404
+
+
+def test_dev_login_only_from_this_machine(tmp_path):
+    from app import create_app
+    import secrets as _secrets
+    base = {'TESTING': True, 'SECRET_KEY': _secrets.token_hex(32), 'DATABASE': str(tmp_path / 'db.sqlite3'),
+            'DATA_DIR': str(tmp_path), 'SESSION_COOKIE_SECURE': False, 'DEV_LOGIN': True,
+            'DEV_EMAIL': 'teste@exemplo.com', 'HOST': '127.0.0.1',
+            'AAD_CLIENT_ID': '', 'AAD_CLIENT_SECRET': '', 'AAD_TENANT_ID': ''}
+    for bad in ({'HOST': '0.0.0.0'}, {'AAD_CLIENT_ID': 'x'}, {'DEV_EMAIL': ''}):
+        with pytest.raises(RuntimeError):
+            create_app({**base, **bad})
+    app = create_app(base)
+    client = app.test_client()
+    assert client.get('/auth/dev-login', environ_base={'REMOTE_ADDR': '10.0.0.5'}).status_code == 404
+    assert client.get('/auth/dev-login').status_code == 302
+    me = client.get('/api/me').get_json()
+    assert me['email'] == 'teste@exemplo.com' and me['role'] == 'admin'
