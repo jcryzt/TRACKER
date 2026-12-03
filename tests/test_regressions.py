@@ -5,14 +5,14 @@ import pytest
 import auth
 import database
 import services
-from tests.conftest import ADMIN, LIDER, MEMBRO, OTHER, TestContext, make_data, make_config
+from tests.conftest import ADMIN, MEMBRO, OTHER, TestContext, make_data, make_config
 
 
 def project(owner=OTHER, pid='p1'):
     return {'id': pid, 'owner_id': owner['id'], 'owner_email': owner['email']}
 
 
-@pytest.mark.parametrize('bucket', ['flowcharts', 'uml', 'versions', 'mapa', 'mapas'])
+@pytest.mark.parametrize('bucket', ['mapa', 'mapas'])
 @pytest.mark.parametrize('method', ['put', 'delete'])
 def test_project_resource_requires_access(ctx, bucket, method):
     ctx.set_user(MEMBRO)
@@ -22,7 +22,7 @@ def test_project_resource_requires_access(ctx, bucket, method):
     assert getattr(ctx.client, method)('/api/' + bucket + '/r1', json={'title': 'Updated'}).status_code == 200
 
 
-@pytest.mark.parametrize('bucket', ['flowcharts', 'uml', 'versions', 'mapa', 'mapas', 'items'])
+@pytest.mark.parametrize('bucket', ['mapa', 'mapas', 'items'])
 def test_create_checks_project_and_stamps_owner(ctx, bucket):
     ctx.set_user(MEMBRO)
     ctx.write_data(make_data(projects=[project()]))
@@ -92,34 +92,23 @@ def test_csrf_and_two_browser_sessions_are_isolated(ctx):
     assert other.client.get('/api/me').get_json()['email'] == OTHER['email']
 
 
-def test_routine_ownership_and_shared_process(ctx):
-    ctx.set_user(MEMBRO)
-    cid = ctx.client.post('/api/rotina/ciclos', json={'nome': 'Cycle'}).get_json()['id']
-    task = ctx.client.post('/api/rotina/tarefas', json={'ciclo_id': cid, 'titulo': 'T'}).get_json()
-    ctx.set_user(OTHER)
-    assert ctx.client.delete('/api/rotina/ciclos/' + cid).status_code == 403
-    assert ctx.client.put('/api/rotina/tarefas/' + task['id'], json={'titulo': 'X'}).status_code == 403
-    assert ctx.client.put('/api/rotina/processo', json={}).status_code == 403
-    ctx.set_user(LIDER)
-    assert ctx.client.put('/api/rotina/processo', json={'nome': 'Process'}).status_code == 200
-
-
 def test_concurrent_writes_across_two_app_instances_keep_all_tasks(ctx):
     from app import create_app
+    ctx.write_data(make_data(projects=[project()]))
+    ctx.write_config(make_config(project_permissions={'p1': {'owners': [], 'allowed': [MEMBRO['email']]}}))
     ctx.set_user(MEMBRO)
-    cid = ctx.client.post('/api/rotina/ciclos', json={'nome': 'Parallel'}).get_json()['id']
     cookie = ctx.client.get_cookie('session').value
     csrf = ctx.client.environ_base['HTTP_X_CSRF_TOKEN']
     apps = [ctx.app, create_app(dict(ctx.app.config))]
     def create_task(number):
         with apps[number % 2].test_client() as client:
             client.set_cookie('session', cookie)
-            return client.post('/api/rotina/tarefas', json={'ciclo_id': cid, 'titulo': str(number)},
+            return client.post('/api/items', json={'project_id': 'p1', 'titulo': str(number)},
                                 headers={'X-CSRF-Token': csrf}).status_code
     with ThreadPoolExecutor(max_workers=6) as executor:
         assert list(executor.map(create_task, range(16))) == [201] * 16
-    tasks = ctx.client.get('/api/rotina/tarefas').get_json()
-    assert {t['titulo'] for t in tasks} == {str(n) for n in range(16)}
+    items = ctx.client.get('/api/items?project=p1').get_json()
+    assert {i['titulo'] for i in items} == {str(n) for n in range(16)}
 
 
 def test_snapshot_restore_and_automatic_backup(ctx):
@@ -144,13 +133,3 @@ def test_last_admin_cannot_be_removed_and_roles_change_immediately(ctx):
 def test_legacy_operations_cannot_replace_central_data_or_stop_server(ctx, path):
     assert ctx.client.post(path, json={}).status_code == 404
 
-
-def test_old_ppt_exports_are_purged(tmp_path):
-    import os, time
-    from routes import _purge_old_exports
-    old, new = tmp_path / 'apresentacao_old.pptx', tmp_path / 'apresentacao_new.pptx'
-    old.write_bytes(b'x'); new.write_bytes(b'x')
-    past = time.time() - 8 * 86400
-    os.utime(old, (past, past))
-    _purge_old_exports(tmp_path)
-    assert not old.exists() and new.exists()

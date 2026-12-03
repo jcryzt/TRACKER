@@ -1,6 +1,6 @@
 # Tracker - servidor local
 
-Aplicacao Flask para projetos, demandas, diagramas, mapas, contatos, calendario e rotinas. Uma unica maquina hospeda o sistema e o SQLite; a equipe acessa pelo navegador. Nao ha instalacao nos computadores dos usuarios nem sincronizacao de JSON por analista.
+Aplicacao Flask com quatro telas: Mapa, Kanban, Processos e Calendario. Uma unica maquina hospeda o sistema e o SQLite; a equipe acessa pelo navegador. Nao ha instalacao nos computadores dos usuarios nem sincronizacao de JSON por analista.
 
 ## Estrutura
 
@@ -12,17 +12,16 @@ Aplicacao Flask para projetos, demandas, diagramas, mapas, contatos, calendario 
 - `settings.py`: configuracao do servidor.
 - `migration.py`: importacao explicita dos JSON antigos.
 - `serve.py`: servidor de producao Waitress.
-- `templates/` e `static/`: HTML, CSS e JavaScript; Chart.js 4.4.1 e sua licenca estao incluidos localmente.
+- `templates/` e `static/`: HTML, CSS e JavaScript. O JavaScript fica em `static/js/`, um arquivo por tela (`itens.js` para Kanban e Processos, `mapa.js`, `calendario.js`), mais `core.js` (comum), `contatos.js`, `seeds.js` e `main.js` (inicialização, carregado por último).
 - `tests/`: testes sem acesso a contas ou dados reais.
 
 ## Preparar o servidor
 
-Use Python 3.10 ou superior. Para exportar PowerPoint, instale tambem Node.js.
+Use Python 3.10 ou superior.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm ci
 Copy-Item .env.example .env
 ```
 
@@ -31,7 +30,7 @@ Preencha o `.env` somente na maquina servidora:
 | Variavel | Finalidade |
 |---|---|
 | `TRACKER_SECRET_KEY` | Chave aleatoria permanente para assinar cookies; gere com `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `TRACKER_DATA_DIR` | Pasta do disco local onde ficam banco e exportacoes; fora do OneDrive, compartilhamentos e repositorio |
+| `TRACKER_DATA_DIR` | Pasta do disco local onde fica o banco; fora do OneDrive, compartilhamentos e repositorio |
 | `TRACKER_CLIENT_ID`, `TRACKER_CLIENT_SECRET`, `TRACKER_TENANT_ID` | Aplicativo Web Microsoft Entra registrado no tenant da empresa |
 | `TRACKER_REDIRECT_URI` | URL HTTPS do servidor terminando em `/auth/callback`, cadastrada exatamente no Entra |
 | `TRACKER_ADMIN_EMAIL` | Conta que recebe o primeiro acesso administrativo quando ainda nao tem cadastro de permissoes |
@@ -72,7 +71,7 @@ Sem `--apply`, nada e importado. Com `--apply`, todas as alteracoes acontecem nu
 
 ## Usuarios, snapshots e recuperacao
 
-Os papeis e acessos ficam no banco. Administradores podem alterar papeis; donos de projeto gerenciam os acessos de seus projetos. Nenhuma alteracao pode remover o ultimo administrador. O rebaixamento de um usuario vale na proxima requisicao. Sessoes de navegadores diferentes nao compartilham identidade ou logout. Cookies carregam apenas um identificador aleatorio; o estado da sessao fica no servidor, tem expiracao e as escritas exigem token CSRF.
+Os papeis e acessos ficam no banco. Administradores podem alterar papeis; os acessos por projeto continuam valendo no servidor (rota `/api/project-permissions`), mas nao ha mais tela para edita-los. Nenhuma alteracao pode remover o ultimo administrador. O rebaixamento de um usuario vale na proxima requisicao. Sessoes de navegadores diferentes nao compartilham identidade ou logout. Cookies carregam apenas um identificador aleatorio; o estado da sessao fica no servidor, tem expiracao e as escritas exigem token CSRF.
 
 Os snapshots da interface preservam o estado dos quadros no banco. Restaurar um snapshot cria uma copia automatica do estado anterior e preserva usuarios e permissoes atuais. Snapshots nao substituem um backup externo do banco.
 
@@ -89,7 +88,7 @@ O backup pode conter dados pessoais. `.env`, bancos, tokens, exportacoes e JSON 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest
-node --check static/tracker.js
+Get-ChildItem static\js\*.js | ForEach-Object { node --check $_.FullName }
 build.bat
 ```
 

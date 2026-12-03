@@ -1,11 +1,11 @@
 """HTTP business endpoints; authentication and persistence live in separate modules."""
 import json
 import uuid
-from flask import Blueprint, abort, current_app, g, jsonify, request, render_template, send_file, redirect
+from flask import Blueprint, abort, g, jsonify, request, render_template, redirect
 import database
 import services
 from services import (now, load_data, save_data, _get_token, _get_current_user, _get_user_role,
-    _get_role_from_config, _get_project_perms, _can_edit_project, _add_project_perm,
+    _get_project_perms, _can_edit_project, _add_project_perm,
     _remove_project_perm, _can_change_resource, _delete_records, _admin_required,
     _lider_or_admin_required, _load_config, _save_config)
 
@@ -197,80 +197,8 @@ def snapshot_restore(name):
     return jsonify(ok=True, backup=backup + '.json', restored=True)
 
 
-EXPORT_MAX_AGE_DAYS = 7
-
-
-def _purge_old_exports(folder, max_age_days=EXPORT_MAX_AGE_DAYS):
-    """Apaga apresentações geradas há mais de max_age_days dias."""
-    import time
-    limit = time.time() - max_age_days * 86400
-    for old in folder.glob('apresentacao_*.pptx'):
-        try:
-            if old.stat().st_mtime < limit:
-                old.unlink()
-        except OSError:
-            pass
-
-
-@bp.get('/api/export/ppt/diag')
-def export_diag():
-    import shutil
-    return jsonify(node_found=bool(shutil.which('node')), mode='central')
-
-
-@bp.post('/api/export/ppt')
-def export_ppt():
-    import shutil
-    import subprocess
-    from pathlib import Path
-    node = shutil.which('node')
-    if not node:
-        abort(503, 'Instale Node.js no servidor e execute npm ci na pasta do Tracker')
-    body = request.get_json()
-    data = load_data()
-    cfg = {**body, 'items': data['items'], 'projects': data['projects'], 'mapa_cards': data['mapa'],
-           'calendario': data['calendario'], 'rotina_tarefas': data['rotina_tarefas']}
-    folder = __import__('pathlib').Path(current_app.config['DATA_DIR']) / 'exports'
-    folder.mkdir(parents=True, exist_ok=True)
-    _purge_old_exports(folder)
-    filename = 'apresentacao_' + uuid.uuid4().hex + '.pptx'
-    config_file = folder / (uuid.uuid4().hex + '.json')
-    output = folder / filename
-    config_file.write_text(json.dumps(cfg, ensure_ascii=False), encoding='utf-8')
-    try:
-        result = subprocess.run([node, str(Path(current_app.config['SOURCE_DIR']) / 'gerar_ppt.js'),
-                                 str(config_file), str(output)], cwd=current_app.config['SOURCE_DIR'],
-                                 capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=90)
-        if result.returncode or not output.is_file():
-            current_app.logger.error('PPT generation failed: %s', result.stderr[:1000])
-            abort(500, 'Não foi possível gerar a apresentação')
-        with database.transaction(database.get_db()):
-            database.set_setting('export:' + filename, g.user['id'])
-        return jsonify(ok=True, filename=filename, url='/api/export/ppt/download/' + filename)
-    except subprocess.TimeoutExpired:
-        abort(504, 'O tempo limite para gerar a apresentação foi excedido')
-    finally:
-        config_file.unlink(missing_ok=True)
-
-
-@bp.get('/api/export/ppt/download/<filename>')
-def export_download(filename):
-    from pathlib import Path
-    owner = database.setting('export:' + filename)
-    if owner is None or (owner != g.user['id'] and g.user['role'] not in ('admin', 'lider')):
-        abort(404, 'Arquivo não encontrado')
-    path = Path(current_app.config['DATA_DIR']) / 'exports' / filename
-    if not path.is_file():
-        abort(404, 'Arquivo não encontrado')
-    return send_file(path, as_attachment=True, download_name=filename)
-
-
-
 _RESOURCE_ROUTES = {
-    'flowcharts': ('flowcharts', 'fid'), 'uml': ('uml', 'did'),
-    'versions': ('versions', 'vid'), 'mapa': ('mapa', 'mid'),
-    'mapas': ('mapas', 'mid'), 'rotina/ciclos': ('rotina_ciclos', 'cid'),
-    'rotina/tarefas': ('rotina_tarefas', 'tid'),
+    'mapa': ('mapa', 'mid'), 'mapas': ('mapas', 'mid'),
     'items': ('items', 'iid'), 'projects': ('projects', 'pid'),
 }
 
@@ -281,7 +209,7 @@ def protect_resource_writes():
         return
     route = next((key for key in _RESOURCE_ROUTES
                   if request.path == '/api/' + key or request.path.startswith('/api/' + key + '/')), None)
-    if route is None and request.path != '/api/rotina/processo':
+    if route is None:
         return
     token, _ = _get_token()
     user = _get_current_user(token) if token else None
@@ -289,10 +217,6 @@ def protect_resource_writes():
         return jsonify({'error': 'Não autenticado'}), 401
     data = load_data()
     privileged = _get_user_role(user['id'], data, email=user.get('email')) in ('admin', 'lider')
-    if request.path == '/api/rotina/processo':
-        if not privileged:
-            return jsonify({'error': 'Apenas líderes e admins podem editar o processo compartilhado'}), 403
-        return
     payload = request.get_json(silent=True)
     if request.method in ('POST', 'PUT', 'PATCH') and not isinstance(payload, dict):
         return jsonify({'error': 'Corpo JSON inválido'}), 400
@@ -303,15 +227,11 @@ def protect_resource_writes():
     if oid and resource is None:
         return jsonify({'error': 'not found'}), 404
     if resource is not None:
-        access_resource = resource
-        if bucket == 'rotina_tarefas' and not resource.get('owner_id'):
-            access_resource = next((c for c in data.get('rotina_ciclos', [])
-                                    if c['id'] == resource.get('ciclo_id')), resource)
         if bucket == 'projects':
             allowed = privileged or _can_edit_project(user.get('email', ''), oid, data, owners_only=True)
             allowed = allowed or resource.get('owner_id') == user['id']
         else:
-            allowed = _can_change_resource(user, access_resource, data)
+            allowed = _can_change_resource(user, resource, data)
         if not allowed:
             return jsonify({'error': 'Sem permissão para alterar este registro'}), 403
         for key in ('id', 'owner_id', 'owner_email'):
@@ -321,13 +241,6 @@ def protect_resource_writes():
                 payload[key] = resource[key]
     destination = {**(resource or {}), **payload}
     creating = request.method == 'POST' and not oid
-    if bucket == 'rotina_tarefas' and (creating or 'ciclo_id' in payload):
-        cycle = next((c for c in data.get('rotina_ciclos', [])
-                      if c['id'] == destination.get('ciclo_id')), None)
-        if not cycle:
-            return jsonify({'error': 'Ciclo inexistente'}), 404
-        if not _can_change_resource(user, cycle, data):
-            return jsonify({'error': 'Sem permissão no ciclo de destino'}), 403
     if bucket != 'projects' and (creating or ('project_id' in payload and
             payload['project_id'] != (resource or {}).get('project_id')) or request.endpoint == 'import_orphans'):
         pid = destination.get('project_id')
@@ -620,94 +533,6 @@ def delete_item(iid):
     save_data(data); return jsonify({'ok': True})
 
 
-@bp.route('/api/flowcharts', methods=['GET'])
-def get_flowcharts():
-    data = load_data(); pid = request.args.get('project')
-    return jsonify([f for f in data['flowcharts'] if f.get('project_id') == pid] if pid else data['flowcharts'])
-
-
-@bp.route('/api/flowcharts', methods=['POST'])
-def add_flowchart():
-    data = load_data()
-    fc = (request.get_json(silent=True) or {}); fc['id'] = str(uuid.uuid4())
-    data['flowcharts'].append(fc); save_data(data); return jsonify(fc), 201
-
-
-@bp.route('/api/flowcharts/<fid>', methods=['PUT'])
-def update_flowchart(fid):
-    data = load_data()
-    for i, fc in enumerate(data['flowcharts']):
-        if fc['id'] == fid:
-            payload = (request.get_json(silent=True) or {}); payload['id'] = fid
-            data['flowcharts'][i].update(payload); save_data(data); return jsonify(data['flowcharts'][i])
-    return jsonify({'error': 'not found'}), 404
-
-
-@bp.route('/api/flowcharts/<fid>', methods=['DELETE'])
-def delete_flowchart(fid):
-    data = load_data()
-    _delete_records(data, 'flowcharts', lambda f: f['id'] == fid)
-    save_data(data); return jsonify({'ok': True})
-
-
-@bp.route('/api/uml', methods=['GET'])
-def get_uml():
-    data = load_data(); pid = request.args.get('project')
-    return jsonify([d for d in data.get('uml', []) if d.get('project_id') == pid] if pid else data.get('uml', []))
-
-
-@bp.route('/api/uml', methods=['POST'])
-def add_uml():
-    data = load_data()
-    diag = (request.get_json(silent=True) or {}); diag['id'] = str(uuid.uuid4())
-    data.setdefault('uml', []).append(diag); save_data(data); return jsonify(diag), 201
-
-
-@bp.route('/api/uml/<did>', methods=['PUT'])
-def update_uml(did):
-    data = load_data()
-    for i, d in enumerate(data.get('uml', [])):
-        if d['id'] == did:
-            payload = (request.get_json(silent=True) or {}); payload['id'] = did
-            data['uml'][i].update(payload); save_data(data); return jsonify(data['uml'][i])
-    return jsonify({'error': 'not found'}), 404
-
-
-@bp.route('/api/uml/<did>', methods=['DELETE'])
-def delete_uml(did):
-    data = load_data()
-    _delete_records(data, 'uml', lambda d: d['id'] == did)
-    save_data(data); return jsonify({'ok': True})
-
-
-@bp.route('/api/versions', methods=['GET'])
-def get_versions():
-    data = load_data(); pid = request.args.get('project')
-    return jsonify([v for v in data['versions'] if v.get('project_id') == pid] if pid else data['versions'])
-
-
-@bp.route('/api/versions', methods=['POST'])
-def add_version():
-    data = load_data()
-    v = (request.get_json(silent=True) or {}); v['id'] = str(uuid.uuid4()); v['created_at'] = now()
-    data['versions'].append(v); save_data(data); return jsonify(v), 201
-
-
-@bp.route('/api/versions/<vid>', methods=['PUT'])
-def update_version(vid):
-    data = load_data()
-    for i, v in enumerate(data['versions']):
-        if v['id'] == vid: data['versions'][i].update((request.get_json(silent=True) or {})); save_data(data); return jsonify(data['versions'][i])
-    return jsonify({'error': 'not found'}), 404
-
-
-@bp.route('/api/versions/<vid>', methods=['DELETE'])
-def delete_version(vid):
-    data = load_data()
-    _delete_records(data, 'versions', lambda v: v['id'] == vid)
-    save_data(data); return jsonify({'ok': True})
-
-
 @bp.route('/api/mapa', methods=['GET'])
 def get_mapa():
     data = load_data()
@@ -781,108 +606,6 @@ def import_orphans(mid):
             count += 1
     save_data(data)
     return jsonify({'ok': True, 'count': count})
-
-
-@bp.route('/api/rotina/ciclos', methods=['GET'])
-def get_rotina_ciclos():
-    data = load_data()
-    data.setdefault('rotina_ciclos', [])
-    return jsonify(sorted(data['rotina_ciclos'], key=lambda c: c.get('mes',''), reverse=True))
-
-
-@bp.route('/api/rotina/ciclos', methods=['POST'])
-def add_rotina_ciclo():
-    data = load_data()
-    data.setdefault('rotina_ciclos', [])
-    c = (request.get_json(silent=True) or {}) or {}
-    c['id'] = str(uuid.uuid4())
-    c['created_at'] = now()
-    data['rotina_ciclos'].append(c)
-    save_data(data)
-    return jsonify(c), 201
-
-
-@bp.route('/api/rotina/ciclos/<cid>', methods=['DELETE'])
-def delete_rotina_ciclo(cid):
-    data = load_data()
-    _delete_records(data, 'rotina_ciclos', lambda c: c['id'] == cid)
-    _delete_records(data, 'rotina_tarefas', lambda t: t.get('ciclo_id') == cid)
-    save_data(data)
-    return jsonify({'ok': True})
-
-
-@bp.route('/api/rotina/tarefas', methods=['GET'])
-def get_rotina_tarefas():
-    data = load_data()
-    cid = request.args.get('ciclo_id')
-    tarefas = data.get('rotina_tarefas', [])
-    if cid:
-        tarefas = [t for t in tarefas if t.get('ciclo_id') == cid]
-    return jsonify(tarefas)
-
-
-@bp.route('/api/rotina/tarefas', methods=['POST'])
-def add_rotina_tarefa():
-    data = load_data()
-    data.setdefault('rotina_tarefas', [])
-    t = (request.get_json(silent=True) or {}) or {}
-    t['id'] = str(uuid.uuid4())
-    t['created_at'] = now()
-    data['rotina_tarefas'].append(t)
-    save_data(data)
-    return jsonify(t), 201
-
-
-@bp.route('/api/rotina/tarefas/<tid>', methods=['PUT'])
-def update_rotina_tarefa(tid):
-    data = load_data()
-    for i, t in enumerate(data.get('rotina_tarefas', [])):
-        if t['id'] == tid:
-            data['rotina_tarefas'][i] = {**t, **(request.get_json(silent=True) or {}), 'id': tid}
-            save_data(data)
-            return jsonify(data['rotina_tarefas'][i])
-    return jsonify({'error': 'not found'}), 404
-
-
-@bp.route('/api/rotina/tarefas/<tid>', methods=['DELETE'])
-def delete_rotina_tarefa(tid):
-    data = load_data()
-    _delete_records(data, 'rotina_tarefas', lambda t: t['id'] == tid)
-    save_data(data)
-    return jsonify({'ok': True})
-
-
-@bp.route('/api/rotina/ciclos/<cid>/clonar', methods=['POST'])
-def clonar_rotina_ciclo(cid):
-    data = load_data()
-    origem = (request.get_json(silent=True) or {}).get('origem_ciclo_id')
-    tarefas_origem = [t for t in data.get('rotina_tarefas',[]) if t.get('ciclo_id') == origem]
-    token, _ = _get_token()
-    user = _get_current_user(token)
-    novas = []
-    for t in tarefas_origem:
-        nova = {**t, 'id': str(uuid.uuid4()), 'ciclo_id': cid,
-                'status': 'pendente', 'nota': '', 'data_real': '', 'created_at': now()}
-        nova['owner_id'] = user['id']
-        nova['owner_email'] = user.get('email', '').lower()
-        novas.append(nova)
-    data.setdefault('rotina_tarefas', []).extend(novas)
-    save_data(data)
-    return jsonify(novas), 201
-
-
-@bp.route('/api/rotina/processo', methods=['GET'])
-def get_rotina_processo():
-    data = load_data()
-    return jsonify(data.get('rot_processo', {}))
-
-
-@bp.route('/api/rotina/processo', methods=['PUT'])
-def put_rotina_processo():
-    data = load_data()
-    data['rot_processo'] = (request.get_json(silent=True) or {}) or {}
-    save_data(data)
-    return jsonify(data['rot_processo'])
 
 
 @bp.route('/api/seed', methods=['POST'])

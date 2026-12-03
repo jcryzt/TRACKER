@@ -67,7 +67,7 @@ def test_root_and_login_render_without_exposing_server_configuration(ctx):
     page = ctx.client.get('/')
     assert page.status_code == 200
     text = page.get_data(as_text=True)
-    assert '/static/tracker.js' in text and '/static/tracker.css' in text
+    assert '/static/js/main.js' in text and '/static/tracker.css' in text
     assert 'window.TRACKER_CSRF=' in text
     assert 'shutdownServer()' not in text and 'doSpDownload(' not in text
     assert page.headers['Cache-Control'] == 'no-store'

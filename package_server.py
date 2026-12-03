@@ -5,8 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT_FILES = (
     'app.py', 'auth.py', 'database.py', 'routes.py', 'services.py', 'settings.py',
     'migration.py', 'serve.py', 'package_server.py', 'requirements.txt',
-    'requirements-dev.txt', 'pytest.ini', 'gerar_ppt.js', 'package.json',
-    'package-lock.json', '.env.example', 'README.md',
+    'requirements-dev.txt', 'pytest.ini', '.env.example', 'README.md',
 )
 ASSETS = {'tests': {'.py'}, 'templates': {'.html'}, 'static': {'.css', '.js', '.png', '.ico', '.md'}}
 

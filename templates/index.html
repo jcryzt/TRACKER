@@ -33,17 +33,7 @@
     <button class="tab on" id="tab-mapa"      onclick="setView('mapa',this)">🗺️ Mapa</button>
     <button class="tab"    id="tab-kanban"    onclick="setView('kanban',this)">⬛ Kanban</button>
     <button class="tab"    id="tab-colunas"   onclick="setView('colunas',this)">▦ Processos</button>
-    <button class="tab"    id="tab-versoes"   onclick="setView('versoes',this)">🏷️ Versões</button>
-    <button class="tab"    id="tab-uml"       onclick="setView('uml',this)">🔷 UML</button>
-    <button class="tab"    id="tab-flowchart" onclick="setView('flowchart',this)">📊 Fluxograma</button>
-    <button class="tab"    id="tab-dash"      onclick="setView('dash',this)">📊 Dashboard</button>
-    <button class="tab"    id="tab-contatos"  onclick="setView('contatos',this)">👤 Contatos</button>
     <button class="tab"    id="tab-calendario" onclick="setView('calendario',this)">📅 Calendário</button>
-    <button class="tab"    id="tab-acessos"    onclick="setView('acessos',this)">🔐 Acessos</button>
-
-    <button class="tab"    id="tab-config"     onclick="setView('config',this)">⚙️ Configurações</button>
-    <button class="tab"    id="tab-rotina"     onclick="setView('rotina',this)">🔁 Rotina</button>
-    <button class="tab"    id="tab-pptview"    onclick="setView('pptview',this)">📊 Apresentação</button>
   </div>
   <!-- Views dropdown (telas pequenas) -->
   <div class="nav-dd-wrap nav-views-dd" id="nav-views-dd" style="display:none">
@@ -55,16 +45,7 @@
       <div class="nav-dd-item on"  onclick="setViewDD('mapa','🗺️ Mapa')">🗺️ Mapa</div>
       <div class="nav-dd-item"     onclick="setViewDD('kanban','⬛ Kanban')">⬛ Kanban</div>
       <div class="nav-dd-item"     onclick="setViewDD('colunas','▦ Processos')">▦ Processos</div>
-      <div class="nav-dd-item"     onclick="setViewDD('versoes','🏷️ Versões')">🏷️ Versões</div>
-      <div class="nav-dd-item"     onclick="setViewDD('uml','🔷 UML')">🔷 UML</div>
-      <div class="nav-dd-item"     onclick="setViewDD('flowchart','📊 Fluxograma')">📊 Fluxograma</div>
-      <div class="nav-dd-item"     onclick="setViewDD('dash','📊 Dashboard')">📊 Dashboard</div>
-      <div class="nav-dd-item"     onclick="setViewDD('contatos','👤 Contatos')">👤 Contatos</div>
       <div class="nav-dd-item"     onclick="setViewDD('calendario','📅 Calendário')">📅 Calendário</div>
-      <div class="nav-dd-item"     onclick="setViewDD('acessos','🔐 Acessos')">🔐 Acessos</div>
-
-      <div class="nav-dd-item"     onclick="setViewDD('rotina','🔁 Rotina')">🔁 Rotina</div>
-      <div class="nav-dd-item"     onclick="setViewDD('pptview','📊 Apresentação')">📊 Apresentação</div>
     </div>
   </div>
   <div class="search-wrap">
@@ -84,10 +65,6 @@
     <!-- Botões expandidos (telas grandes) -->
     <div class="nav-r-btns" style="display:flex;gap:8px;align-items:center">
       <span class="central-status">Servidor central</span>
-
-      <button class="btn-s" id="btn-sp-mine" onclick="downloadOwnFile(this)" style="border-color:#4ade80;color:#4ade80" title="Baixar só o meu arquivo do SharePoint">⬇ Meu arquivo</button>
-
-
       <button class="btn-s" onclick="openSeedModal()" style="border-color:#22d3ee;color:#22d3ee">📁 Seeds</button>
 
     </div>
@@ -97,20 +74,9 @@
         ⚙️ <span class="dd-arrow">▾</span>
       </button>
       <div class="nav-dd-menu" style="right:0;left:auto;min-width:200px">
-
-        <div class="nav-dd-sep"></div>
-
-        <div class="nav-dd-item" onclick="downloadOwnFile(document.getElementById('btn-sp-mine'));closeNavDD('nav-tools-dd')" style="color:#4ade80">⬇ Meu arquivo (SP)</div>
-
-        <div class="nav-dd-sep"></div>
-
         <div class="nav-dd-item" onclick="openSeedModal();closeNavDD('nav-tools-dd')" style="color:#22d3ee">📁 Seeds</div>
         <div class="nav-dd-sep"></div>
-
-        <div class="nav-dd-item" onclick="closeNavDD('nav-tools-dd');openPptModal()" style="color:#818cf8">📊 Gerar Apresentação PPT</div>
-        <div class="nav-dd-sep"></div>
         <div class="nav-dd-item" onclick="logoutUser()" style="color:#f59e0b">🔓 Deslogar</div>
-
       </div>
     </div>
     <!-- + Nova sempre visível -->
@@ -282,118 +248,6 @@
   </div>
 </div>
 
-<!-- VERSÕES -->
-<div id="view-versoes" class="view">
-  <div class="ver-outer">
-    <div class="ver-top">
-      <h2>Histórico de Versões</h2>
-      <div class="ver-top-btns">
-
-        <button class="btn-ver" onclick="openVerModal()">+ Nova Versão</button>
-      </div>
-    </div>
-    <div class="ver-list" id="ver-list"></div>
-  </div>
-</div>
-
-<!-- UML ACTIVITY DIAGRAM -->
-<div id="view-uml" class="view">
-  <div class="uml-wrap">
-    <!-- toolbar -->
-    <div class="uml-bar">
-      <button class="uml-tool on"  id="utool-select"   onclick="uSetTool('select')">↖ Selecionar</button>
-      <button class="uml-tool"     id="utool-connect"  onclick="uSetTool('connect')">⟶ Conectar</button>
-      <div class="uml-sep"></div>
-      <button class="uml-tool" id="utool-add-start"    onclick="uSetTool('add-start')" title="Nó inicial — ponto de entrada do fluxo">● Início</button>
-      <button class="uml-tool" id="utool-add-end"      onclick="uSetTool('add-end')"   title="Nó final de atividade — encerra o fluxo">⊙ Fim</button>
-      <button class="uml-tool" id="utool-add-action"   onclick="uSetTool('add-action')" title="Ação / atividade">▭ Ação</button>
-      <button class="uml-tool" id="utool-add-decision" onclick="uSetTool('add-decision')" title="Decisão / merge — bifurcação condicional">◇ Decisão</button>
-      <button class="uml-tool" id="utool-add-fork"     onclick="uSetTool('add-fork')"   title="Fork / Join — paralelismo">━ Fork/Join</button>
-      <button class="uml-tool" id="utool-add-note"     onclick="uSetTool('add-note')"   title="Nota de anotação">📝 Nota</button>
-      <div class="uml-sep"></div>
-      <button class="uml-tool" onclick="uRenameSelected()">✏️ Renomear</button>
-      <button class="uml-tool danger" onclick="uDelSelected()">✕ Apagar</button>
-      <span class="uml-st" id="uml-st">Selecione ou crie um diagrama</span>
-      <div class="uml-sel-w">
-        <select id="uml-sel" onchange="uLoad(this.value)"><option value="">— Diagrama —</option></select>
-        <button class="uml-tool" onclick="uNew()">+ Novo</button>
-        <button class="uml-tool danger" onclick="uDelete()">Apagar</button>
-        <button class="uml-tool save" onclick="uSave()">💾 Salvar</button>
-      </div>
-    </div>
-    <!-- swimlanes config -->
-    <div class="uml-lanes-bar">
-      <span>Swimlanes:</span>
-      <button class="uml-tool" style="padding:2px 8px" onclick="uAddLane()">+ Lane</button>
-      <button class="uml-tool" style="padding:2px 8px" onclick="uRemoveLane()">− Lane</button>
-      <span id="uml-lanes-info" style="color:var(--muted2)">0 lanes</span>
-    </div>
-    <!-- legend -->
-    <div class="uml-legend" id="uml-legend"></div>
-    <!-- canvas -->
-    <div class="uml-canvas">
-      <svg id="uml-svg" xmlns="http://www.w3.org/2000/svg"
-           onmousedown="uSvgDown(event)" onmousemove="uSvgMove(event)"
-           onmouseup="uSvgUp(event)" onclick="uSvgClick(event)">
-        <defs>
-          <marker id="uarrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0,10 3.5,0 7" fill="none" stroke="#64748b" stroke-width="1.2"/>
-          </marker>
-          <marker id="uarrow-sel" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-            <polygon points="0 0,10 3.5,0 7" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
-          </marker>
-        </defs>
-        <g id="uml-lanes-g"></g>
-        <g id="uml-edges-g"></g>
-        <g id="uml-nodes-g"></g>
-        <line id="uml-prev" x1="0" y1="0" x2="0" y2="0" stroke="#a78bfa"
-              stroke-width="1.5" stroke-dasharray="6,4" style="display:none;pointer-events:none"
-              marker-end="url(#uarrow-sel)"/>
-      </svg>
-    </div>
-  </div>
-</div>
-
-<!-- FLOWCHART -->
-<div id="view-flowchart" class="view">
-  <div class="fc-wrap">
-    <div class="fc-bar">
-      <button class="fc-btn on" id="ftool-select"    onclick="setFTool('select')">↖ Selecionar</button>
-      <button class="fc-btn"    id="ftool-connect"   onclick="setFTool('connect')">⟶ Conectar</button>
-      <div class="fc-sep"></div>
-      <button class="fc-btn" id="ftool-add-inicio"   onclick="setFTool('add-inicio')">⬭ Início/Fim</button>
-      <button class="fc-btn" id="ftool-add-etapa"    onclick="setFTool('add-etapa')">▭ Etapa</button>
-      <button class="fc-btn" id="ftool-add-decisao"  onclick="setFTool('add-decisao')">◇ Decisão</button>
-      <button class="fc-btn" id="ftool-add-entrada"  onclick="setFTool('add-entrada')">▱ E/S</button>
-      <button class="fc-btn" id="ftool-add-documento" onclick="setFTool('add-documento')">🗎 Doc</button>
-      <button class="fc-btn" id="ftool-add-link"     onclick="setFTool('add-link')">⬡ Link</button>
-      <button class="fc-btn" id="ftool-add-comentario" onclick="setFTool('add-comentario')">💬 Comentário</button>
-      <div class="fc-sep"></div>
-      <button class="fc-btn" id="btn-renomear" onclick="fcRenomearSel()">✏️ Renomear</button>
-      <button class="fc-btn danger" onclick="fcDelSel()">✕ Apagar</button>
-      <span class="fc-st" id="fc-st">Selecione ou crie um fluxo</span>
-      <div class="fc-sel-w">
-        <select id="fc-sel" onchange="fcLoad(this.value)"><option value="">— Fluxo —</option></select>
-        <button class="fc-btn" onclick="fcNew()">+ Novo</button>
-        <button class="fc-btn danger" onclick="fcDelete()">Apagar</button>
-        <button class="fc-btn save" onclick="fcSave()">💾 Salvar</button>
-      </div>
-    </div>
-    <div class="fc-leg" id="fc-leg"></div>
-    <div class="fc-canvas">
-      <svg id="fc-svg" xmlns="http://www.w3.org/2000/svg" onmousedown="fcSvgDown(event)" onmousemove="fcSvgMove(event)" onmouseup="fcSvgUp(event)" onclick="fcSvgClick(event)">
-        <defs>
-          <marker id="arrow" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#475569"/></marker>
-          <marker id="arrow-sel" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#22d3ee"/></marker>
-        </defs>
-        <g id="fc-edges"></g><g id="fc-nodes"></g>
-        <line id="fc-prev" x1="0" y1="0" x2="0" y2="0" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6,4" style="display:none;pointer-events:none" marker-end="url(#arrow-sel)"/>
-      </svg>
-    </div>
-  </div>
-</div>
-
-
 <!-- CALENDÁRIO -->
 <div id="view-calendario" class="view">
   <div style="max-width:1100px;margin:0 auto;padding:0 4px">
@@ -422,455 +276,8 @@
     </div>
   </div>
 </div>
-<!-- CONTATOS -->
-<div id="view-contatos" class="view">
-  <div style="max-width:860px;margin:0 auto;padding:0 4px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="font-size:15px;font-weight:800;color:var(--text)">👤 Contatos</div>
-      <button class="btn-ok" style="font-size:12px;padding:6px 14px" onclick="ctCancelEdit();openContactModal()">+ Novo Contato</button>
-    </div>
-    <div id="view-contacts-list" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-</div>
-
-<!-- DASHBOARD -->
-<div id="view-acessos" class="view">
-  <div style="max-width:860px;margin:0 auto;padding:8px 0 24px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div style="font-size:15px;font-weight:800;color:var(--text)">🔐 Permissões por Projeto</div>
-      <div style="font-size:11px;color:var(--muted)">Donos podem editar o projeto e gerenciar acessos · Autorizados podem editar itens do projeto</div>
-    </div>
-    <div id="acessos-list" style="display:flex;flex-direction:column;gap:12px"></div>
-  </div>
-</div>
-
-<div id="view-dash" class="view">
-  <div class="db-wrap">
-    <div id="db-stats" class="db-stats"></div>
-    <div class="db-section">
-      <div class="db-section-hdr">Por Especialista</div>
-      <div id="db-specialists" class="db-specialists"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px">
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px">
-        <div class="db-section-hdr">Concluídos por Categoria</div>
-        <canvas id="db-radar" style="max-width:100%"></canvas>
-      </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px">
-        <div class="db-section-hdr">Em Andamento por Categoria</div>
-        <canvas id="db-andamento" style="max-width:100%"></canvas>
-      </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px">
-        <div class="db-section-hdr">Backlog por Categoria</div>
-        <canvas id="db-backlog" style="max-width:100%"></canvas>
-      </div>
-    </div>
-    <div class="db-section">
-      <div class="db-section-hdr">Principais Demandas Abertas</div>
-      <div id="db-critical" class="db-critical"></div>
-    </div>
-  </div>
-</div>
-
-<!-- APRESENTAÇÃO PPT -->
-<div id="view-pptview" class="view">
-  <div class="ppt-view-wrap">
-
-    <!-- SIDEBAR: filtros -->
-    <div class="ppt-sidebar">
-      <div class="ppt-sidebar-card">
-        <h4>Projeto</h4>
-        <select id="pv-proj" onchange="pvRefresh()">
-          <option value="">— Todos —</option>
-        </select>
-      </div>
-      <div class="ppt-sidebar-card">
-        <h4>Sprint</h4>
-        <select id="pv-sprint" onchange="pvRefresh()">
-          <option value="">— Todos —</option>
-        </select>
-      </div>
-      <div class="ppt-sidebar-card">
-        <h4>Nome da equipe</h4>
-        <input type="text" id="pv-team" placeholder="Ex: Time Data Ocean">
-      </div>
-      <div class="ppt-sidebar-card" style="background:var(--bg3);border-style:dashed">
-        <h4>Resumo</h4>
-        <div id="pv-stats" style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px">—</div>
-      </div>
-    </div>
-
-    <!-- MAIN: slides -->
-    <div class="ppt-main">
-      <div style="font-size:18px;font-weight:800;color:var(--text)">📊 Monte sua Apresentação</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:-10px">Clique nos slides para incluir ou excluir. Arraste para reordenar.</div>
-
-      <div class="ppt-slides-grid" id="pv-slides-grid">
-        <!-- cards gerados por JS -->
-      </div>
-
-      <!-- Barra de geração -->
-      <div class="ppt-gen-bar" id="pv-gen-bar">
-        <div class="ppt-gen-stats" id="pv-gen-stats"></div>
-        <button class="ppt-gen-btn-main" id="pv-gen-btn" onclick="pvGenerate()">⬇ Gerar PPT</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ROTINA MENSAL -->
-<div id="view-rotina" class="view">
-
-  <!-- Header -->
-  <div class="rotina-header">
-    <div class="rotina-title-row">
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);margin-bottom:2px">🔁 Rotina Mensal</div>
-        <div id="rot-ciclo-titulo" style="font-size:22px;font-weight:900;color:var(--text)">—</div>
-      </div>
-      <div class="rotina-ciclo-row">
-        <select id="rot-ciclo-sel" onchange="rotLoadCiclo()"></select>
-        <button class="rot-btn-new" onclick="rotNovoCiclo()">+ Novo ciclo</button>
-        <button class="rot-btn-clone" onclick="rotClonarCiclo()" title="Clonar tarefas do ciclo anterior">📋 Clonar anterior</button>
-        <button class="rot-btn-del" onclick="rotDeletarCiclo()" title="Excluir ciclo atual">🗑</button>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <div class="rotina-progress-bar" id="rot-progress-wrap" style="display:none;flex:1;min-width:160px">
-        <div class="rotina-progress-track">
-          <div class="rotina-progress-fill" id="rot-progress-fill"></div>
-        </div>
-        <span class="rotina-progress-txt" id="rot-progress-txt">0%</span>
-      </div>
-      <!-- View toggle + Compacto + Legenda -->
-      <div style="display:flex;align-items:center;gap:12px;margin-left:auto">
-        <div class="rot-view-tog">
-          <button id="rot-vbtn-board" onclick="rotSetBoardView('board')">☰ Pipeline</button>
-          <button id="rot-vbtn-matrix" class="active" onclick="rotSetBoardView('matrix')">▤ Processo</button>
-        </div>
-        <div style="position:relative;display:flex">
-          <button id="btn-compact-rotina" class="btn-s" onclick="toggleCompact('rotina')" style="font-size:11px;padding:3px 10px;opacity:.7;border-radius:7px 0 0 7px;border-right:none">⊟ Compacto</button>
-          <button class="btn-s" onclick="toggleRotinaHideDD(event)" title="Escolher o que ocultar" style="font-size:10px;padding:3px 7px;opacity:.7;border-radius:0 7px 7px 0;border-left:1px solid var(--border2)">▾</button>
-          <div class="mapa-hide-dd" id="rot-hide-dd">
-            <div style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;padding:2px 6px 4px">Ocultar no card</div>
-            <div style="display:flex;gap:4px;padding:0 6px 4px">
-              <button onclick="rotinaHideAll(true)"  style="flex:1;font-size:10px;padding:3px 6px;border-radius:5px;background:rgba(100,116,139,.15);color:var(--muted);border:1px solid var(--border2);cursor:pointer">Ocultar tudo</button>
-              <button onclick="rotinaHideAll(false)" style="flex:1;font-size:10px;padding:3px 6px;border-radius:5px;background:rgba(100,116,139,.15);color:var(--muted);border:1px solid var(--border2);cursor:pointer">Mostrar tudo</button>
-            </div>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-desc',this.checked)">Descrição</label>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-resp',this.checked)">Responsável</label>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-prazo',this.checked)">Prazo</label>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-subs',this.checked)">Sub-itens</label>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-updates',this.checked)">Updates</label>
-            <label class="mapa-hide-row"><input type="checkbox" onchange="applyRotinaHide('rot-hide-foot',this.checked)">Rodapé completo</label>
-          </div>
-        </div>
-        <div class="mapa-legend">
-          <div class="leg-item"><div class="leg-dot" style="background:#22d3ee"></div>Fornecedores</div>
-          <div class="leg-item"><div class="leg-dot" style="background:#f97316"></div>Operações</div>
-          <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Curadoria</div>
-          <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div>Analítica</div>
-          <div class="leg-item"><div class="leg-dash"></div>Parceiros</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Board — Pipeline DCAM -->
-  <div class="kanban" id="rot-board" style="display:none;">
-    <div class="kol">
-      <div class="kol-top" style="background:#0EA5E9"></div>
-      <div class="kol-hdr"><b style="font-size:13px"><span class="rot-col-lbl" contenteditable="true" data-proc-id="col_recebimento" title="Clique para renomear">📥 Suprimento</span></b><span class="kol-cnt" id="rot-cnt-recebimento">0</span><button onclick="rotOpenModal(null,'recebimento')" style="margin-left:8px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:0" title="Adicionar">+</button></div>
-      <div class="kol-body" id="rot-col-recebimento" ondragover="rotDOver(event)" ondrop="rotDrop(event,'recebimento')" ondragleave="rotDLeave(event)"></div>
-    </div>
-    <div class="kol">
-      <div class="kol-top" style="background:#818CF8"></div>
-      <div class="kol-hdr"><b style="font-size:13px"><span class="rot-col-lbl" contenteditable="true" data-proc-id="col_processamento" title="Clique para renomear">⚙️ Produção</span></b><span class="kol-cnt" id="rot-cnt-processamento">0</span><button onclick="rotOpenModal(null,'processamento')" style="margin-left:8px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:0" title="Adicionar">+</button></div>
-      <div class="kol-body" id="rot-col-processamento" ondragover="rotDOver(event)" ondrop="rotDrop(event,'processamento')" ondragleave="rotDLeave(event)"></div>
-    </div>
-    <div class="kol">
-      <div class="kol-top" style="background:#F59E0B"></div>
-      <div class="kol-hdr"><b style="font-size:13px"><span class="rot-col-lbl" contenteditable="true" data-proc-id="col_validacao" title="Clique para renomear">🔍 Controle Q.</span></b><span class="kol-cnt" id="rot-cnt-validacao">0</span><button onclick="rotOpenModal(null,'validacao')" style="margin-left:8px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:0" title="Adicionar">+</button></div>
-      <div class="kol-body" id="rot-col-validacao" ondragover="rotDOver(event)" ondrop="rotDrop(event,'validacao')" ondragleave="rotDLeave(event)"></div>
-    </div>
-    <div class="kol">
-      <div class="kol-top" style="background:#22C55E"></div>
-      <div class="kol-hdr"><b style="font-size:13px"><span class="rot-col-lbl" contenteditable="true" data-proc-id="col_entrega" title="Clique para renomear">📤 Publicação</span></b><span class="kol-cnt" id="rot-cnt-entrega">0</span><button onclick="rotOpenModal(null,'entrega')" style="margin-left:8px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:0" title="Adicionar">+</button></div>
-      <div class="kol-body" id="rot-col-entrega" ondragover="rotDOver(event)" ondrop="rotDrop(event,'entrega')" ondragleave="rotDLeave(event)"></div>
-    </div>
-  </div>
-
-  <!-- Processo Matrix — tarefas × estágios -->
-  <div id="rot-matrix">
-    <div class="proc-wrap">
-      <table class="proc-table">
-        <thead>
-          <tr>
-            <th class="proc-col-hdr">Tarefa</th>
-            <th class="proc-col-hdr" style="border-left-color:#0EA5E9;border-bottom-color:#0EA5E9">📥 Recebimento</th>
-            <th class="proc-col-hdr" style="border-left-color:#818CF8;border-bottom-color:#818CF8">⚙️ Processamento</th>
-            <th class="proc-col-hdr" style="border-left-color:#F59E0B;border-bottom-color:#F59E0B">🔍 Validação</th>
-            <th class="proc-col-hdr" style="border-left-color:#22C55E;border-bottom-color:#22C55E">📤 Entrega</th>
-          </tr>
-        </thead>
-        <tbody id="proc-tbody"></tbody>
-      </table>
-      <div class="proc-foot">
-        <span class="proc-foot-add" onclick="rotOpenModal(null,'recebimento')">+ Nova tarefa</span>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- Modal Rotina -->
-<div class="ov hide" id="ov-rotina" onclick="if(event.target===this)rotCloseModal()">
-  <div class="modal">
-    <h2 id="rot-modal-title">Nova Tarefa</h2>
-    <input type="hidden" id="rot-tid">
-    <input type="hidden" id="rot-fase">
-    <div class="fr"><label>Título</label><input type="text" id="rot-titulo" placeholder="Ex: Receber base SHOES"></div>
-    <div class="fr fr2">
-      <div><label>Responsável</label>
-        <input type="text" id="rot-resp" placeholder="Nome ou selecione..." list="rot-resp-list" autocomplete="off">
-        <datalist id="rot-resp-list"></datalist>
-      </div>
-      <div><label>Data prevista</label><input type="date" id="rot-data"></div>
-    </div>
-    <div class="fr fr2">
-      <div><label>Status</label>
-        <select id="rot-status">
-          <option value="pendente">⏳ Pendente</option>
-          <option value="andamento">🔄 Em andamento</option>
-          <option value="concluido">✅ Concluído</option>
-          <option value="atrasado">🔴 Atrasado</option>
-        </select>
-      </div>
-      <div><label title="Capacidade DCAM">Capacidade DCAM</label>
-        <select id="rot-tipo">
-          <option value="">— Sem capacidade —</option>
-          <option value="fonte">🔵 Fornecedores</option>
-          <option value="robo">🟠 Operações</option>
-          <option value="manual">🔴 Curadoria</option>
-          <option value="ia">🟣 Analítica</option>
-          <option value="ext">— Parceiros</option>
-        </select>
-      </div>
-    </div>
-    <div class="fr"><label>Nota / Evidência</label>
-      <textarea id="rot-nota" rows="3" placeholder="Observações, link de evidência..." style="background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:8px;resize:vertical;font-size:13px"></textarea>
-    </div>
-    <!-- SUBITENS -->
-    <div class="fr">
-      <label style="display:flex;align-items:center;gap:6px">Subitens <span id="rot-sub-count" style="font-size:10px;color:var(--muted);font-weight:400"></span></label>
-      <div id="rot-subitens-list" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px"></div>
-      <div style="display:flex;gap:6px">
-        <select id="rot-sub-tipo-modal" style="font-size:11px;padding:4px 6px;border:1px solid var(--border2);border-radius:6px;background:var(--bg3);color:var(--text);flex-shrink:0;width:90px">
-          <option value="">cap.</option>
-          <option value="fonte">🔵 Fornec.</option>
-          <option value="robo">🟠 Operações</option>
-          <option value="manual">🔴 Curadoria</option>
-          <option value="ia">🟣 Analítica</option>
-          <option value="ext">— Parceiros</option>
-        </select>
-        <input type="text" id="rot-sub-input" placeholder="Adicionar subitem..." onkeydown="if(event.key==='Enter'){event.preventDefault();rotAddSubitem();}" style="flex:1;font-size:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:5px 8px">
-        <button onclick="rotAddSubitem()" style="font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(6,182,212,.12);color:var(--cyan);border:1px solid rgba(6,182,212,.3);cursor:pointer">+</button>
-      </div>
-    </div>
-    <!-- UPDATES -->
-    <div class="fr">
-      <label style="display:flex;align-items:center;gap:6px">Updates <span id="rot-upd-count" style="font-size:10px;color:var(--muted);font-weight:400"></span></label>
-      <div id="rot-updates-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;max-height:160px;overflow-y:auto"></div>
-      <div style="display:flex;gap:6px;align-items:flex-end">
-        <textarea id="rot-upd-input" rows="2" placeholder="O que aconteceu?" style="flex:1;font-size:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:5px 8px;resize:none"></textarea>
-        <button onclick="rotAddUpdate()" style="font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(6,182,212,.12);color:var(--cyan);border:1px solid rgba(6,182,212,.3);cursor:pointer;align-self:flex-end;white-space:nowrap">Adicionar</button>
-      </div>
-    </div>
-    <div class="modal-btns">
-      <button class="btn-cancel" id="rot-del-btn" onclick="rotDeletarTarefa()" style="display:none;color:var(--red);margin-right:auto">Excluir</button>
-      <button class="btn-cancel" onclick="rotCloseModal()">Cancelar</button>
-      <button class="btn-ok" onclick="rotSalvarTarefa()">Salvar</button>
-    </div>
-  </div>
-</div>
-
-<!-- CONFIGURAÇÕES -->
-<div id="view-config" class="view">
-  <div class="cfg-wrap">
-
-    <div style="font-size:20px;font-weight:900;color:var(--text);margin-bottom:4px">⚙️ Configurações</div>
-
-    <!-- EXPORTAÇÃO & PPT -->
-    <div class="cfg-section">
-      <div class="cfg-section-hdr">
-        <span>📊</span>
-        <h3>Exportação — Apresentação PPT</h3>
-        <span class="cfg-tag" id="cfg-slide-count">0 slides</span>
-      </div>
-      <div class="cfg-body">
-
-        <!-- Projeto / filtro -->
-        <div class="cfg-row">
-          <div class="cfg-row-info">
-            <label>Projeto</label>
-            <p>Qual projeto será usado como base da apresentação</p>
-          </div>
-          <div class="cfg-ctrl">
-            <select class="cfg-select" id="cfg-proj" onchange="cfgUpdatePreview()">
-              <option value="">— Todos os projetos —</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Sprint / período -->
-        <div class="cfg-row">
-          <div class="cfg-row-info">
-            <label>Filtrar por Sprint</label>
-            <p>Deixe em branco para incluir todos os itens independente do sprint</p>
-          </div>
-          <div class="cfg-ctrl">
-            <select class="cfg-select" id="cfg-sprint" onchange="cfgUpdatePreview()">
-              <option value="">— Todos os sprints —</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Modo -->
-        <div class="cfg-row">
-          <div class="cfg-row-info">
-            <label>Modo de apresentação</label>
-            <p><b>Executivo</b> — visual, resumido, para liderança.<br><b>Técnico</b> — lista completa de itens com detalhes.</p>
-          </div>
-          <div class="cfg-ctrl">
-            <select class="cfg-select" id="cfg-mode" onchange="cfgUpdatePreview()">
-              <option value="exec">📋 Executivo</option>
-              <option value="tech">🔧 Técnico</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Slides -->
-        <div class="cfg-row">
-          <div class="cfg-row-info">
-            <label>Slides a incluir</label>
-            <p>Selecione quais seções entram na apresentação</p>
-          </div>
-          <div class="cfg-ctrl" style="align-items:flex-start">
-            <div class="cfg-checks">
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-capa" checked onchange="cfgUpdatePreview()"> 🎯 Capa do projeto</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-overview" checked onchange="cfgUpdatePreview()"> 📈 Visão geral & métricas</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-concluido" checked onchange="cfgUpdatePreview()"> ✅ O que foi concluído</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-andamento" checked onchange="cfgUpdatePreview()"> 🔄 Em progresso</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-bloqueios" checked onchange="cfgUpdatePreview()"> 🔴 Bloqueios & parados</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-mapa" onchange="cfgUpdatePreview()"> 🗺️ Mapa de Processos</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-backlog" checked onchange="cfgUpdatePreview()"> 📋 Próximos passos</label>
-              <label class="cfg-check"><input type="checkbox" id="cfg-sl-calendario" onchange="cfgUpdatePreview()"> 📅 Calendário de entregas</label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Identidade -->
-        <div class="cfg-row">
-          <div class="cfg-row-info">
-            <label>Nome da equipe / empresa</label>
-            <p>Aparece na capa e no rodapé dos slides</p>
-          </div>
-          <div class="cfg-ctrl">
-            <input type="text" class="cfg-input" id="cfg-team-name" placeholder="Ex: Time Data Ocean" oninput="cfgUpdatePreview()">
-          </div>
-        </div>
-
-        <!-- Preview -->
-        <div class="cfg-preview" id="cfg-preview">
-          Selecione um projeto para ver o preview dos slides.
-        </div>
-
-        <!-- Botão gerar -->
-        <button class="cfg-generate-btn" id="cfg-gen-btn" onclick="cfgGeneratePPT()" disabled>
-          ⬇ Gerar Apresentação (.pptx)
-        </button>
-
-      </div>
-    </div>
-
-  </div>
-</div>
 
 <!-- MODALS -->
-
-<!-- Modal PPT -->
-<div class="ov hide" id="ov-ppt">
-  <div class="modal" style="max-width:520px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-      <h2 style="margin:0">📊 Gerar Apresentação PPT</h2>
-      <button class="btn-icon" onclick="closeOv('ov-ppt')">✕</button>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <!-- Projeto -->
-      <div>
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Projeto</label>
-        <select class="cfg-select" id="ppt-proj" onchange="pptUpdatePreview()" style="width:100%">
-          <option value="">— Todos os projetos —</option>
-        </select>
-      </div>
-
-      <!-- Sprint -->
-      <div>
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Sprint (opcional)</label>
-        <select class="cfg-select" id="ppt-sprint" onchange="pptUpdatePreview()" style="width:100%">
-          <option value="">— Todos —</option>
-        </select>
-      </div>
-
-      <!-- Modo -->
-      <div>
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Modo</label>
-        <div style="display:flex;gap:8px">
-          <label style="flex:1;display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer">
-            <input type="radio" name="ppt-mode" value="exec" checked onchange="pptUpdatePreview()">
-            <div><div style="font-size:13px;font-weight:600">📋 Executivo</div><div style="font-size:11px;color:var(--muted)">Visual, resumido</div></div>
-          </label>
-          <label style="flex:1;display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer">
-            <input type="radio" name="ppt-mode" value="tech" onchange="pptUpdatePreview()">
-            <div><div style="font-size:13px;font-weight:600">🔧 Técnico</div><div style="font-size:11px;color:var(--muted)">Lista completa</div></div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Slides -->
-      <div>
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Slides a incluir <span id="ppt-slide-count" style="color:var(--purple)">(0)</span></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-capa" checked onchange="pptUpdatePreview()"> 🎯 Capa</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-overview" checked onchange="pptUpdatePreview()"> 📈 Visão geral</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-concluido" checked onchange="pptUpdatePreview()"> ✅ Concluídos</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-andamento" checked onchange="pptUpdatePreview()"> 🔄 Em progresso</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-bloqueios" checked onchange="pptUpdatePreview()"> 🔴 Bloqueios</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-mapa" onchange="pptUpdatePreview()"> 🗺️ Mapa de Processos</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-backlog" checked onchange="pptUpdatePreview()"> 📋 Próximos passos</label>
-          <label class="cfg-check"><input type="checkbox" id="ppt-sl-calendario" onchange="pptUpdatePreview()"> 📅 Calendário</label>
-        </div>
-      </div>
-
-      <!-- Nome equipe -->
-      <div>
-        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Nome da equipe (aparece na capa)</label>
-        <input type="text" class="cfg-input" id="ppt-team" placeholder="Ex: Time Data Ocean" style="width:100%">
-      </div>
-
-      <!-- Stats preview -->
-      <div id="ppt-preview" style="background:var(--bg3);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--muted)">
-        Selecione um projeto para ver o resumo.
-      </div>
-
-      <!-- Botão -->
-      <button class="cfg-generate-btn" id="ppt-gen-btn" onclick="pptGenerate()">
-        ⬇ Gerar Apresentação (.pptx)
-      </button>
-    </div>
-  </div>
-</div>
 
 <div class="ov hide" id="ov-item">
   <div class="modal">
@@ -908,22 +315,6 @@
       </div>
     </div>
     <div class="modal-btns"><button class="btn-cancel" onclick="closeItemModal()">Cancelar</button><button class="btn-ok" onclick="saveItem()">Salvar</button></div>
-  </div>
-</div>
-
-<div class="ov hide" id="ov-ver">
-  <div class="modal">
-    <h2>Nova Versão</h2>
-    <div class="fr fr2">
-      <div><label>Versão</label><input type="text" id="v-num" placeholder="V10.43"></div>
-      <div><label>Nome</label><input type="text" id="v-name" placeholder="Nome curto"></div>
-    </div>
-    <div class="fr fr2">
-      <div><label>Data</label><input type="text" id="v-date" placeholder="Jul/2025"></div>
-      <div><label>Status</label><select id="v-status"><option value="current">Current</option><option value="stable">Stable</option><option value="deprecated">Deprecated</option></select></div>
-    </div>
-    <div class="fr"><label>Mudanças (uma por linha)</label><textarea id="v-changes" placeholder="Fix do toggle&#10;Novo gráfico..."></textarea></div>
-    <div class="modal-btns"><button class="btn-cancel" onclick="closeVerModal()">Cancelar</button><button class="btn-ok" onclick="saveVersion()">Salvar</button></div>
   </div>
 </div>
 
@@ -1031,34 +422,6 @@
       </div>
     </div>
     <button class="close-btn" onclick="closeCalModal()">✕</button>
-  </div>
-</div>
-
-<!-- ══ FC LABEL MODAL ════════════════════════════════════════════════════ -->
-<div class="ov hide" id="ov-fc-label" onclick="if(event.target===this)closeLabelModal()">
-  <div class="modal" style="max-width:400px">
-    <h2>✏️ Renomear Elemento</h2>
-    <input type="text" id="fc-label-input" placeholder="Nome do elemento" style="width:100%;margin-bottom:14px"
-      onkeydown="if(event.key==='Enter')saveLabelEdit();if(event.key==='Escape')closeLabelModal()">
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn-cancel" onclick="closeLabelModal()">Cancelar</button>
-      <button class="btn-ok" onclick="saveLabelEdit()">Salvar</button>
-    </div>
-    <button class="close-btn" onclick="closeLabelModal()">✕</button>
-  </div>
-</div>
-
-<!-- ══ COMMENT MODAL ════════════════════════════════════════════════════ -->
-<div class="ov hide" id="ov-comment" onclick="if(event.target===this)closeCommentModal()">
-  <div class="modal" style="max-width:420px">
-    <h2>💬 Comentário</h2>
-    <textarea id="comment-text" rows="5" placeholder="Digite o comentário..." style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px;resize:vertical;margin-bottom:14px"
-      onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter')saveCommentEdit()"></textarea>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn-cancel" onclick="closeCommentModal()">Cancelar</button>
-      <button class="btn-ok" onclick="saveCommentEdit()">Salvar</button>
-    </div>
-    <button class="close-btn" onclick="closeCommentModal()">✕</button>
   </div>
 </div>
 
@@ -1188,8 +551,13 @@
   </div>
 </div>
 
-<script src="/static/chart.umd.min.js"></script>
 <script>window.TRACKER_CSRF={{ csrf_token|tojson }};</script>
-<script src="/static/tracker.js"></script>
+<script src="/static/js/core.js"></script>
+<script src="/static/js/itens.js"></script>
+<script src="/static/js/mapa.js"></script>
+<script src="/static/js/contatos.js"></script>
+<script src="/static/js/calendario.js"></script>
+<script src="/static/js/seeds.js"></script>
+<script src="/static/js/main.js"></script>
 </body>
 </html>

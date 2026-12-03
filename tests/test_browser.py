@@ -38,7 +38,7 @@ def test_browser_core_workflows(ctx):
             page.fill('#f-titulo', 'Tarefa de teste')
             page.evaluate('saveItem()')
             page.wait_for_function('_items.some(item=>item.titulo==="Tarefa de teste")')
-            for view in ('dash', 'kanban', 'dash', 'config', 'pptview', 'uml', 'mapa', 'rotina', 'acessos'):
+            for view in ('kanban', 'colunas', 'calendario', 'mapa'):
                 page.evaluate('(view)=>setView(view)', view)
                 page.wait_for_timeout(150)
             page.reload(wait_until='networkidle')
