@@ -365,3 +365,10 @@ nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 12px;di
 .ico-sun{display:none}
 [data-theme=dark] .ico-moon{display:none}
 [data-theme=dark] .ico-sun{display:block}
+
+/* ── Calendário: texto quebra linha e se ajusta à largura da tela ───────── */
+.cal-grid{display:grid;grid-template-columns:minmax(0,.6fr) repeat(5,minmax(0,1fr)) minmax(0,.6fr)}
+.cal-tag{font-weight:500;line-height:1.3;padding:2px 6px;border-radius:4px;margin-bottom:3px;cursor:pointer;border-left:3px solid;background:var(--bg3);color:var(--text);white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto;-webkit-hyphens:auto}
+.cal-tag:hover{background:var(--hover2)}
+.cal-tag-compact{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:900px){.cal-grid{grid-template-columns:minmax(0,.45fr) repeat(5,minmax(0,1fr)) minmax(0,.45fr)}.cal-tag{font-size:11px!important;padding:1px 4px;border-left-width:2px}}

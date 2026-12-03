@@ -18,7 +18,7 @@ function _renderCalGrid(grid, compact){
   var days  = new Date(_calYear, _calMonth+1, 0).getDate();
   var today = new Date(); today.setHours(0,0,0,0);
   var cellH = compact ? '60px' : '90px';
-  var fSize = compact ? '9px' : '10px';
+  var fSize = compact ? '11px' : '12px';
 
   for(var i=0;i<first;i++){
     var e=document.createElement('div');
@@ -40,7 +40,8 @@ function _renderCalGrid(grid, compact){
     dayEntries.forEach(function(ev){
       var tag=document.createElement('div');
       var c=CRIT_COLOR[ev.criticidade]||'#64748b';
-      tag.style.cssText='font-size:'+fSize+';font-weight:600;padding:1px 4px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid '+c+';background:var(--bg3);color:var(--text)';
+      tag.className='cal-tag'+(compact?' cal-tag-compact':'');
+      tag.style.cssText='font-size:'+fSize+';border-left-color:'+c;
       tag.title=ev.nome+(ev.bu?' ['+ev.bu+']':'')+' — '+ev.criticidade;
       tag.textContent=ev.nome;
       tag.onclick=function(e2){e2.stopPropagation();openCalModal(dateStr,ev);};
@@ -56,6 +57,13 @@ function _renderCalGrid(grid, compact){
       cell.appendChild(addBtn);
     }
     grid.appendChild(cell);
+  }
+  // completa a última semana para a grade não ficar com buraco
+  var resto=(7-(first+days)%7)%7;
+  for(var k=0;k<resto;k++){
+    var f=document.createElement('div');
+    f.style.cssText='background:var(--bg);padding:'+(compact?'4px':'8px')+';min-height:'+cellH;
+    grid.appendChild(f);
   }
 }
 
