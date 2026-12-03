@@ -81,5 +81,9 @@ def create_app(config=None):
 
 
 if __name__ == '__main__':
-    from serve import main
+    # Sem .env (servidor nao configurado), "python app.py" abre o modo de teste local.
+    if (Path(__file__).resolve().parent / '.env').exists():
+        from serve import main
+    else:
+        from rodar_local import main
     main()
