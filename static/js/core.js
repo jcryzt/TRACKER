@@ -140,7 +140,7 @@ function renderUsersList(){
     row.className='user-filter-row'+(isFiltered?' active':'');
     var r=u.role||'membro';
     row.innerHTML='<div style="position:relative;flex-shrink:0">'
-      +'<div style="width:32px;height:32px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--bg3)">'+esc(u.initials||'?')+'</div>'
+      +'<div style="width:32px;height:32px;border-radius:50%;background:#0f6cbd;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--bg3)">'+esc(u.initials||'?')+'</div>'
       +'<span class="'+(online?'online-dot':'offline-dot')+'" style="position:absolute;bottom:1px;right:1px;border:2px solid var(--bg3)"></span>'
       +'</div>'
       +'<div style="flex:1"><div style="font-size:13px;font-weight:700">'+esc(u.name)+(isSelf?' <span style="font-size:9px;color:var(--muted)">(você)</span>':'')+'</div>'

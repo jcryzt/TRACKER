@@ -168,7 +168,7 @@ nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 12px;di
 .assignee-badge{color:var(--muted);background:var(--hover2)}
 .solicit-badge{color:var(--amber);background:rgba(253,171,61,.16)}
 .fonte-badge{color:var(--blue);background:var(--accent-bg)}
-.owner-badge{font-size:10px;font-weight:600;color:#fff;background:var(--purple);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:default}
+.owner-badge{font-size:10px;font-weight:600;color:#fff;background:#0f6cbd;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:default}
 
 /* updates nos cards */
 .card-updates-toggle,.mc-subs-toggle{background:none;border:none;cursor:pointer;font-size:12px;color:var(--muted);padding:4px 0 0;display:flex;align-items:center;gap:4px;width:100%;text-align:left;user-select:none}
@@ -338,8 +338,8 @@ nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 12px;di
 /* ── Usuário ────────────────────────────────────────────────────────────── */
 .user-badge{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border-radius:4px;cursor:pointer;position:relative}
 .user-badge:hover{background:var(--hover)}
-.user-av{width:28px;height:28px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
-[data-theme=dark] .user-av{background:#8764b8}
+.user-av{width:28px;height:28px;border-radius:50%;background:#0f6cbd;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+[data-theme=dark] .user-av{background:#2886de}
 .user-nm{font-size:13px;color:var(--text);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .role-admin,.role-lider,.role-membro{font-size:11px;padding:0 6px;border-radius:4px;font-weight:600;line-height:18px}
 .role-admin{background:var(--accent-bg);color:var(--cyan)}
@@ -387,11 +387,11 @@ nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 12px;di
 }
 html[data-theme=light]{
   background:
-    radial-gradient(1100px 650px at 0% -10%,#bcd8ff 0%,transparent 60%),
-    radial-gradient(900px 600px at 100% 0%,#dcd3ff 0%,transparent 55%),
-    radial-gradient(1000px 700px at 85% 100%,#b9ecff 0%,transparent 60%),
-    radial-gradient(800px 600px at 10% 100%,#d6e6ff 0%,transparent 60%),
-    linear-gradient(160deg,#e8f1fd 0%,#eef3fd 50%,#e9f6fd 100%);
+    radial-gradient(1100px 650px at 0% -10%,#b8d6ff 0%,transparent 60%),
+    radial-gradient(900px 600px at 100% 0%,#c6e2ff 0%,transparent 55%),
+    radial-gradient(1000px 700px at 85% 100%,#b3e0ff 0%,transparent 60%),
+    radial-gradient(800px 600px at 10% 100%,#cfe4ff 0%,transparent 60%),
+    linear-gradient(160deg,#e6f0fd 0%,#edf4fd 50%,#e8f4fd 100%);
   background-attachment:fixed;min-height:100%;
 }
 [data-theme=light] body{background:transparent}
