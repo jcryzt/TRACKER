@@ -17,7 +17,7 @@ function renderContactsList(){
     var row=document.createElement('div');
     row.style.cssText='display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px';
     var ini=(c.nome||'?').split(' ').slice(0,2).map(function(w){return w[0]?w[0].toUpperCase():'';}).join('');
-    row.innerHTML='<div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--blue));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0">'+esc(ini)+'</div>'
+    row.innerHTML='<div style="width:30px;height:30px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0">'+esc(ini)+'</div>'
       +'<div style="flex:1;min-width:0">'
         +'<div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.nome)+'</div>'
         +'<div style="font-size:10px;color:var(--muted)">'+esc([c.cargo,c.marca,c.bu].filter(Boolean).join(' · '))+'</div>'

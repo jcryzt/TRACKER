@@ -22,7 +22,7 @@ function _renderCalGrid(grid, compact){
 
   for(var i=0;i<first;i++){
     var e=document.createElement('div');
-    e.style.cssText='background:var(--bg1);padding:'+(compact?'4px':'8px')+';min-height:'+cellH;
+    e.style.cssText='background:var(--bg);padding:'+(compact?'4px':'8px')+';min-height:'+cellH;
     grid.appendChild(e);
   }
   for(var d=1;d<=days;d++){
@@ -30,17 +30,17 @@ function _renderCalGrid(grid, compact){
     var dayEntries = _calEntries.filter(function(e){return e.data===dateStr;});
     var isToday = new Date(_calYear,_calMonth,d).getTime()===today.getTime();
     var cell = document.createElement('div');
-    cell.style.cssText='background:'+(isToday?'rgba(34,211,238,0.07)':'var(--bg2)')+';padding:'+(compact?'4px':'8px')+';min-height:'+cellH+';cursor:pointer;transition:background .15s;position:relative';
+    cell.style.cssText='background:'+(isToday?'var(--accent-bg)':'var(--bg2)')+';padding:'+(compact?'4px':'8px')+';min-height:'+cellH+';cursor:pointer;transition:background .15s;position:relative';
     cell.onmouseenter=function(){this.style.background='var(--bg3)';};
-    cell.onmouseleave=(function(it){return function(){this.style.background=it?'rgba(34,211,238,0.07)':'var(--bg2)';};})(isToday);
+    cell.onmouseleave=(function(it){return function(){this.style.background=it?'var(--accent-bg)':'var(--bg2)';};})(isToday);
     var dayNum = document.createElement('div');
-    dayNum.style.cssText='font-size:'+(compact?'10px':'12px')+';font-weight:'+(isToday?'900':'600')+';color:'+(isToday?'var(--cyan)':'var(--muted)')+';margin-bottom:3px';
+    dayNum.style.cssText='font-size:'+(compact?'10px':'12px')+';font-weight:'+(isToday?'700':'500')+';color:'+(isToday?'var(--cyan)':'var(--muted)')+';margin-bottom:3px';
     dayNum.textContent = d;
     cell.appendChild(dayNum);
     dayEntries.forEach(function(ev){
       var tag=document.createElement('div');
       var c=CRIT_COLOR[ev.criticidade]||'#64748b';
-      tag.style.cssText='font-size:'+fSize+';font-weight:700;padding:1px 4px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid '+c+';background:rgba(0,0,0,0.3);color:var(--text)';
+      tag.style.cssText='font-size:'+fSize+';font-weight:600;padding:1px 4px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid '+c+';background:var(--bg3);color:var(--text)';
       tag.title=ev.nome+(ev.bu?' ['+ev.bu+']':'')+' — '+ev.criticidade;
       tag.textContent=ev.nome;
       tag.onclick=function(e2){e2.stopPropagation();openCalModal(dateStr,ev);};
@@ -52,7 +52,7 @@ function _renderCalGrid(grid, compact){
       addBtn.style.cssText='position:absolute;bottom:4px;right:6px;font-size:16px;color:var(--muted2);opacity:0;transition:opacity .15s;cursor:pointer;line-height:1';
       addBtn.textContent='+';
       cell.onmouseenter=(function(btn){return function(){btn.style.opacity='1';this.style.background='var(--bg3)';};})(addBtn);
-      cell.onmouseleave=(function(btn,it){return function(){btn.style.opacity='0';this.style.background=it?'rgba(34,211,238,0.07)':'var(--bg2)';};})(addBtn,isToday);
+      cell.onmouseleave=(function(btn,it){return function(){btn.style.opacity='0';this.style.background=it?'var(--accent-bg)':'var(--bg2)';};})(addBtn,isToday);
       cell.appendChild(addBtn);
     }
     grid.appendChild(cell);

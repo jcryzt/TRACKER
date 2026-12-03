@@ -57,7 +57,7 @@ async function loadSeedsLista(){
   var html = '';
   order.forEach(function(grp){
     html += '<div style="margin-bottom:10px">' +
-      '<div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;' +
+      '<div style="font-size:10px;font-weight:600;letter-spacing:.1em;' +
         'color:var(--cyan);padding:4px 0 6px;border-bottom:1px solid var(--border2);margin-bottom:4px">' +
         '👤 '+grp+' <span style="color:var(--muted);font-weight:400">('+groups[grp].length+')</span>' +
       '</div>' +

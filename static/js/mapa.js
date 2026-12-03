@@ -233,7 +233,7 @@ function makeMapaCard(card){
     '<button class="mc-subs-toggle" data-id="'+card.id+'" onclick="mapaToggleSubs(this)">'+subsToggleLabel+'</button>'+
     '<div class="mc-subs-wrap" id="mc-subs-'+card.id+'" style="display:none">'+
       subs.map(function(s,i){
-        var TIPO_COLORS={fonte:'#06b6d4',manual:'var(--red)',automatico:'var(--green)',robo:'#f97316',ia:'var(--purple)',ext:'var(--muted2)',store:'var(--blue)'};
+        var TIPO_COLORS={fonte:'#0078d4',manual:'#e2445c',automatico:'#00c875',robo:'#ff642e',ia:'#a25ddc',ext:'var(--muted2)',store:'#579bfc'};
         var bc=TIPO_COLORS[s.tipo||'fonte']||'var(--border2)';
         return '<div class="mc-sub'+(s.done?' done':'')+'" style="border-left-color:'+bc+'">'+
           '<input type="checkbox" '+(s.done?'checked':'')+' onchange="mapaToggleSubDone(\''+card.id+'\','+i+',this.checked)" style="accent-color:var(--cyan);cursor:pointer;flex-shrink:0">'+
